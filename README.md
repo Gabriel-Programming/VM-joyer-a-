@@ -54,7 +54,7 @@ El panel de administración queda en http://localhost:9000/app.
 | `/` | `app/page.tsx` | Inicio |
 | `/producto/[slug]` | `app/producto/[slug]/page.tsx` | Ficha de anillo con talla y stock en vivo |
 | `/carrito` | `app/carrito/page.tsx` | Carrito (pedido por WhatsApp) |
-| `/medidor` | `app/medidor/page.tsx` | Medidor de talla en pantalla |
+| `/medidor` | `app/medidor/page.tsx` | Medidor de talla (tira de papel o anillo, medidos con una regla) |
 
 ## Componentes (`components/`)
 

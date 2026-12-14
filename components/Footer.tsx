@@ -15,7 +15,6 @@ const columnas = [
       { href: "/#matrimonio", texto: "Argollas de matrimonio" },
       { href: "/#plata", texto: "Plata 950 nacional" },
       { href: "/#oro", texto: "Oro 18 kilates" },
-      { href: "/producto/plata-modelo-17", texto: "Anillos de compromiso" },
     ],
   },
   {
@@ -34,7 +33,7 @@ export default function Footer() {
         <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-2.5">
             <span className="font-display text-[32px] leading-none font-semibold">
-              VM Joyería
+              VM Joyería SpA
             </span>
             <span className="text-[11px] tracking-[0.26em] text-oro-claro uppercase">
               Elegancia que perdura

@@ -10,9 +10,9 @@ export default function MedidorTeaser() {
             Tu talla en un minuto, sin imprimir nada.
           </h2>
           <p className="max-w-[30em] text-lg font-light text-pretty text-[#b9b2a6]">
-            Calibra la pantalla con tu cédula o una tarjeta, apoya un anillo
-            que te quede bien y ajusta el círculo hasta que calce. La talla
-            queda guardada para tu pedido.
+            Mide tu dedo con una tira de papel, o un anillo que te quede bien,
+            con una regla. Anota los milímetros y la talla queda guardada para
+            tu pedido.
           </p>
           <div className="flex">
             <Link

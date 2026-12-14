@@ -3,6 +3,12 @@
 @source not "../backend";
 @source not "../medusa-vm";
 
+/* La cabecera queda fija arriba al bajar: que no tape lo que abren los
+   enlaces internos (#coleccion, #plata, #como-comprar…). */
+html {
+  scroll-padding-top: 6rem;
+}
+
 @theme inline {
   /* Base: el mármol y la franja negra de los catálogos */
   --color-marfil: #f6f1e8;

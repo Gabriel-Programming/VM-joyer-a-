@@ -242,7 +242,7 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
                 href="/medidor"
                 className="inline-flex min-h-11 items-center border-b border-oro text-[15px] hover:text-oro-profundo"
               >
-                ¿No conoces tu talla? Mídela en pantalla
+                ¿No conoces tu talla? Mídela aquí
               </Link>
             </div>
 

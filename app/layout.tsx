@@ -16,7 +16,7 @@ const jost = Jost({
 });
 
 export const metadata: Metadata = {
-  title: "VM Joyería · Argollas en plata 950 y oro 18K",
+  title: "VM Joyería SpA · Argollas en plata 950 y oro 18K",
   description:
     "Argollas y anillos hechos a pedido en plata 950 nacional y oro 18 kilates. Despachos a regiones.",
 };

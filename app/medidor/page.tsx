@@ -4,9 +4,9 @@ import Medidor from "@/components/Medidor";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Mide tu talla de anillo en pantalla · VM Joyería",
+  title: "Mide tu talla de anillo · VM Joyería SpA",
   description:
-    "Calibra la pantalla con tu cédula y descubre tu talla de anillo sin imprimir nada.",
+    "Mide tu dedo con una tira de papel, o un anillo que te quede bien, con una regla y descubre tu talla al instante.",
 };
 
 export default function PaginaMedidor() {

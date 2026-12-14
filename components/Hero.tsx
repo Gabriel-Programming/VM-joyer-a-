@@ -16,8 +16,8 @@ export default function Hero() {
         </h1>
 
         <p className="max-w-[30em] text-lg font-light sm:text-[19px] text-pretty text-texto">
-          Elige tu modelo, mide tu talla desde la pantalla y la fabricamos para
-          ti. Retiro coordinado en la Región Metropolitana o envío a regiones.
+          Elige tu modelo, mide tu talla con una regla y la fabricamos para ti.
+          Retiro coordinado en la Región Metropolitana o envío a regiones.
         </p>
 
         <div className="flex flex-wrap items-center gap-x-7 gap-y-4">

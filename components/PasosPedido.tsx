@@ -5,7 +5,7 @@ const pasos = [
   },
   {
     titulo: "Toma tu medida",
-    texto: "Usa el medidor en pantalla y confirma tu talla antes de fabricar.",
+    texto: "Usa el medidor de la página y confirma tu talla antes de fabricar.",
   },
   {
     titulo: "Elige tu medio de pago",

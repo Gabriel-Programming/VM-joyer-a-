@@ -28,19 +28,25 @@ async function catalogoMedusa(): Promise<Producto[] | null> {
   "use cache";
   cacheLife("minutes");
 
-  let products: ProductoMedusa[];
+  const products: ProductoMedusa[] = [];
   try {
     const region_id = await obtenerRegionChile();
-    ({ products } = await medusa<{ products: ProductoMedusa[] }>(
-      "/store/products",
-      {
-        query: {
-          region_id,
-          limit: "100",
-          fields: "handle,title,metadata,*variants.calculated_price",
+    // Son 142 modelos: se piden de a 100 hasta tenerlos todos.
+    for (let offset = 0; ; offset += 100) {
+      const pagina = await medusa<{ products: ProductoMedusa[]; count: number }>(
+        "/store/products",
+        {
+          query: {
+            region_id,
+            limit: "100",
+            offset: String(offset),
+            fields: "handle,title,metadata,*variants.calculated_price",
+          },
         },
-      },
-    ));
+      );
+      products.push(...pagina.products);
+      if (products.length >= pagina.count || pagina.products.length === 0) break;
+    }
   } catch (error) {
     console.warn(
       "[catálogo] Medusa no respondió; se muestra el catálogo de respaldo.",
@@ -60,7 +66,8 @@ async function catalogoMedusa(): Promise<Producto[] | null> {
       slug: p.handle,
       nombre: p.title,
       metal: p.metadata!.metal!,
-      precio: p.variants?.[0]?.calculated_price?.calculated_amount ?? 0,
+      // Sin precio en Medusa = precio a confirmar (se cotiza por WhatsApp).
+      precio: p.variants?.[0]?.calculated_price?.calculated_amount ?? null,
       imagen: p.metadata!.imagen!,
       ancho: p.metadata!.ancho ?? 1000,
       alto: p.metadata!.alto ?? 1000,

@@ -19,7 +19,12 @@ export type LineaCarrito = {
   imagen: string | null;
   precio: number;
   cantidad: number;
+  /** Texto que reemplaza a la talla, ej. "Par · tallas 12 y 15" (argollas de matrimonio). */
+  detalle: string | null;
 };
+
+/** Datos extra que viajan con la línea del pedido. */
+export type DatosLinea = { detalle?: string };
 
 export type Carrito = { id: string; lineas: LineaCarrito[]; total: number };
 
@@ -35,6 +40,7 @@ type CarritoMedusa = {
     thumbnail: string | null;
     unit_price: number;
     quantity: number;
+    metadata?: DatosLinea | null;
   }[];
 };
 
@@ -44,7 +50,7 @@ type Contexto = {
   cantidad: number;
   /** true cuando ya se intentó recuperar el carrito guardado */
   listo: boolean;
-  agregar: (variantId: string) => Promise<void>;
+  agregar: (variantId: string, datos?: DatosLinea) => Promise<void>;
   quitar: (lineaId: string) => Promise<void>;
 };
 
@@ -72,6 +78,7 @@ function convertir(c: CarritoMedusa): Carrito {
       imagen: rutaLocal(i.thumbnail),
       precio: i.unit_price,
       cantidad: i.quantity,
+      detalle: i.metadata?.detalle ?? null,
     })),
   };
 }
@@ -124,7 +131,7 @@ export function CarritoProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const agregar = useCallback(
-    async (variantId: string) => {
+    async (variantId: string, datos?: DatosLinea) => {
       let id = carrito?.id ?? idGuardado();
       if (!id) {
         const region_id = await obtenerRegionChile();
@@ -137,7 +144,10 @@ export function CarritoProvider({ children }: { children: React.ReactNode }) {
       }
       const { cart } = await medusa<{ cart: CarritoMedusa }>(
         `/store/carts/${id}/line-items`,
-        { method: "POST", body: { variant_id: variantId, quantity: 1 } },
+        {
+          method: "POST",
+          body: { variant_id: variantId, quantity: 1, metadata: datos },
+        },
       );
       setCarrito(convertir(cart));
     },

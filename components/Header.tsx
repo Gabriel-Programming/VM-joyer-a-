@@ -4,11 +4,10 @@ import BotonCarrito from "./BotonCarrito";
 import MenuMovil from "./MenuMovil";
 
 const enlaces = [
-  { href: "/#coleccion", texto: "Argollas" },
+  { href: "/#matrimonio", texto: "Matrimonio" },
+  { href: "/#plata", texto: "Plata 950" },
+  { href: "/#oro", texto: "Oro 18K" },
   { href: "/producto/plata-modelo-17", texto: "Compromiso" },
-  { href: "/#coleccion", texto: "Plata 950" },
-  { href: "/#coleccion", texto: "Oro 18K" },
-  { href: "/colgantes", texto: "Colgantes" },
   { href: "/medidor", texto: "Mide tu talla", destacado: true },
 ];
 

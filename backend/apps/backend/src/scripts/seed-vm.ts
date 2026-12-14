@@ -25,7 +25,7 @@ import {
 import type { ExecArgs } from "@medusajs/framework/types";
 
 // URL de la tienda Next.js: las fotos viven en su carpeta public/joyas.
-const TIENDA_URL = process.env.TIENDA_URL || "http://localhost:3000";
+const TIENDA_URL = process.env.TIENDA_URL || "https://vm-joyeria.vercel.app";
 
 const TALLA_MIN = 8;
 const TALLA_MAX = 24;

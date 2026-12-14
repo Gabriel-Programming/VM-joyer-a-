@@ -18,7 +18,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const producto = await obtenerProducto(slug);
   if (!producto) return {};
   return {
-    title: `${producto.nombre} · ${MATERIAL[producto.metal]} · VM Joyería`,
+    title: `${
+      producto.metal === "bicolor" ? "Argollas de matrimonio " : ""
+    }${producto.nombre} · ${MATERIAL[producto.metal]} · VM Joyería`,
     description: producto.alt,
   };
 }

@@ -1,6 +1,8 @@
 import {
   INSTAGRAM_URL,
   INSTAGRAM_USUARIO,
+  TIKTOK_URL,
+  TIKTOK_USUARIO,
   WHATSAPP_TEXTO,
   WHATSAPP_URL,
 } from "@/lib/contacto";
@@ -63,6 +65,28 @@ export default function Contacto() {
               <circle cx="17" cy="7" r="0.6" />
             </svg>
             {INSTAGRAM_USUARIO}
+          </a>
+          <a
+            href={TIKTOK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[54px] items-center gap-3 border border-tinta px-6.5 font-medium transition-colors hover:bg-tinta hover:text-marfil"
+          >
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" />
+              <path d="M14 3c.4 2.6 2.2 4.4 5 4.7" />
+            </svg>
+            TikTok {TIKTOK_USUARIO}
           </a>
         </div>
       </div>

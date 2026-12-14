@@ -2,6 +2,8 @@ import Link from "next/link";
 import {
   INSTAGRAM_URL,
   INSTAGRAM_USUARIO,
+  TIKTOK_URL,
+  TIKTOK_USUARIO,
   WHATSAPP_TEXTO,
   WHATSAPP_URL,
 } from "@/lib/contacto";
@@ -10,10 +12,10 @@ const columnas = [
   {
     titulo: "Colección",
     enlaces: [
-      { href: "/#coleccion", texto: "Plata 950 nacional" },
-      { href: "/#coleccion", texto: "Oro 18 kilates" },
+      { href: "/#matrimonio", texto: "Argollas de matrimonio" },
+      { href: "/#plata", texto: "Plata 950 nacional" },
+      { href: "/#oro", texto: "Oro 18 kilates" },
       { href: "/producto/plata-modelo-17", texto: "Anillos de compromiso" },
-      { href: "/colgantes", texto: "Colgantes y cadenas" },
     ],
   },
   {
@@ -79,6 +81,14 @@ export default function Footer() {
               className="py-1.5 hover:text-oro-claro"
             >
               Instagram {INSTAGRAM_USUARIO}
+            </a>
+            <a
+              href={TIKTOK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-1.5 hover:text-oro-claro"
+            >
+              TikTok {TIKTOK_USUARIO}
             </a>
             {/* PENDIENTE: dirección o comuna del taller y política de cambios */}
           </div>

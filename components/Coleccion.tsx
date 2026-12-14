@@ -33,8 +33,8 @@ export default function Coleccion({ productos }: { productos: Producto[] }) {
   };
 
   // El menú, las categorías y el pie de página enlazan a /#plata, /#oro y
-  // /#matrimonio. Next.js cambia el ancla sin avisar (no hay evento
-  // "hashchange"), así que se escuchan los clics en esos enlaces.
+  // /#matrimonio, y "Ver la colección" a /#coleccion. Next.js cambia el ancla
+  // sin avisar (no hay evento "hashchange"), así que se escuchan los clics.
   useEffect(() => {
     const desdeAncla = (hash: string) => {
       const f = POR_ANCLA[hash];
@@ -49,13 +49,15 @@ export default function Coleccion({ productos }: { productos: Producto[] }) {
       const enlace = (e.target as Element | null)?.closest?.("a[href]");
       if (!(enlace instanceof HTMLAnchorElement)) return;
       const url = new URL(enlace.href);
-      if (url.pathname !== window.location.pathname) return;
-      if (desdeAncla(url.hash)) {
-        // Baja a la colección aunque el ancla ya estuviera puesta
-        requestAnimationFrame(() =>
-          document.getElementById("coleccion")?.scrollIntoView(),
-        );
-      }
+      if (url.pathname !== window.location.pathname || !url.hash) return;
+      // Con el ancla ya puesta (segundo clic), Next.js no vuelve a bajar:
+      // se baja a mano. Vale para #coleccion, #como-comprar y los filtros.
+      const id = desdeAncla(url.hash)
+        ? "coleccion"
+        : decodeURIComponent(url.hash.slice(1));
+      requestAnimationFrame(() =>
+        document.getElementById(id)?.scrollIntoView(),
+      );
     };
     const alCambiarAncla = () => desdeAncla(window.location.hash);
 

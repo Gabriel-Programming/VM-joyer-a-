@@ -61,7 +61,7 @@ El panel de administración queda en http://localhost:9000/app.
 
 - **Inicio:** `Header`, `MenuMovil` (menú desplegable en teléfono y tablet), `Hero`, `FranjaConfianza`, `Categorias`, `Coleccion`, `TarjetaProducto`, `MedidorTeaser`, `PasosPedido`, `Contacto`, `Footer`.
 - **Medidor:** `Medidor`.
-- **Ficha:** `FichaAnillo` (una o el par en plata y oro; el par con dos tallas en argollas de matrimonio).
+- **Ficha:** `FichaAnillo` (uno o el par), `GaleriaZoom` (zoom con PhotoSwipe) y `ModelosSimilares` (carrusel con Swiper).
 - **Carrito:** `CarritoProvider` (estado compartido), `BotonCarrito` (contador de la cabecera), `Carrito`.
 
 ## Datos y lógica (`lib/`)

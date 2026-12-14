@@ -148,7 +148,9 @@ export default async function seedVm({ container }: ExecArgs) {
     entity: "stock_location",
     fields: ["id", "name"],
   });
-  let taller = bodegas.find((b) => b.name === NOMBRE_TALLER);
+  let taller: { id: string } | undefined = bodegas.find(
+    (b) => b.name === NOMBRE_TALLER
+  );
   if (!taller) {
     const { result } = await createStockLocationsWorkflow(container).run({
       input: {
@@ -160,13 +162,14 @@ export default async function seedVm({ container }: ExecArgs) {
         ],
       },
     });
-    taller = result[0];
+    const nuevoTaller = result[0];
+    taller = nuevoTaller;
     await link.create({
-      [Modules.STOCK_LOCATION]: { stock_location_id: taller.id },
+      [Modules.STOCK_LOCATION]: { stock_location_id: nuevoTaller.id },
       [Modules.FULFILLMENT]: { fulfillment_provider_id: "manual_manual" },
     });
     await linkSalesChannelsToStockLocationWorkflow(container).run({
-      input: { id: taller.id, add: [salesChannel.id] },
+      input: { id: nuevoTaller.id, add: [salesChannel.id] },
     });
     logger.info("Bodega del taller creada y conectada al canal de venta.");
   }
@@ -199,7 +202,9 @@ export default async function seedVm({ container }: ExecArgs) {
       fields: ["id", "title", "is_exclusive"],
       filters: { title: "Talla" },
     });
-    let opcionTalla = opciones.find((o) => !o.is_exclusive);
+    let opcionTalla: { id: string } | undefined = opciones.find(
+      (o) => !o.is_exclusive
+    );
     if (!opcionTalla) {
       const { result } = await createProductOptionsWorkflow(container).run({
         input: { product_options: [{ title: "Talla", values: TALLAS }] },

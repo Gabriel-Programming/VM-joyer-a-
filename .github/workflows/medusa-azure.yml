@@ -1,0 +1,68 @@
+# Publica el admin de Medusa (backend/apps/backend) en Azure App Service.
+#
+# Se ejecuta solo cuando cambia algo dentro de backend/ en main, o a mano desde
+# la pestaña Actions de GitHub ("Run workflow").
+#
+# Todo se compila aquí, en GitHub: Azure recibe la app ya lista (servidor,
+# panel de administración y dependencias) y solo la arranca con "npm start".
+#
+# Necesita un secreto en GitHub (Settings → Secrets and variables → Actions):
+#   AZURE_WEBAPP_PUBLISH_PROFILE = el perfil de publicación descargado de Azure.
+
+name: Medusa a Azure
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/medusa-azure.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: medusa-azure
+  cancel-in-progress: true
+
+env:
+  AZURE_WEBAPP_NAME: vm-joyeria-admin
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependencias
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+
+      - name: Compilar Medusa (servidor y panel de administración)
+        working-directory: backend/apps/backend
+        run: |
+          npx medusa build
+          test -f .medusa/server/public/admin/index.html
+
+      - name: Dependencias de producción
+        working-directory: backend/apps/backend/.medusa/server
+        run: |
+          npm install --omit=dev --no-audit --no-fund --legacy-peer-deps
+          # Azure solo necesita "start"; sin "build" no intenta compilar de nuevo.
+          node -e "const fs=require('fs');const p=require('./package.json');p.scripts={start:'medusa start'};fs.writeFileSync('package.json',JSON.stringify(p,null,2))"
+
+      - name: Empaquetar
+        working-directory: backend/apps/backend/.medusa/server
+        run: zip -qry "$GITHUB_WORKSPACE/medusa.zip" .
+
+      - name: Publicar en Azure
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: medusa.zip

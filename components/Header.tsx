@@ -23,8 +23,8 @@ export default function Header() {
         </span>
       </p>
 
-      {/* relative: el menú móvil se despliega justo debajo de la cabecera */}
-      <header className="relative border-b border-linea">
+      {/* sticky: la cabecera queda fija arriba al bajar; el menú móvil se despliega justo debajo */}
+      <header className="sticky top-0 z-40 border-b border-linea bg-marfil/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-x-4 px-5 py-2.5 sm:px-8 lg:gap-x-8 lg:py-3.5">
           <Link href="/" className="flex items-center gap-2.5 sm:gap-3">
             <Image

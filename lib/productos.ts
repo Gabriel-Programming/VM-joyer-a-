@@ -3,21 +3,15 @@ import datos from "./catalogo-datos.json";
 /** Línea del catálogo. "bicolor" = argollas de matrimonio en plata con lámina de oro. */
 export type Metal = "plata" | "oro" | "bicolor";
 
-/**
- * Cómo se vende:
- * - a-eleccion: precio por unidad; el cliente elige una o el par (el par cuesta el doble).
- * - par: argollas de matrimonio, el par a precio fijo (dos tallas).
- * - unidad: un solo anillo.
- */
-export type Venta = "a-eleccion" | "par" | "unidad";
-
 export type Producto = {
   slug: string;
   nombre: string;
   metal: Metal;
-  /** Precio final en CLP. null = precio a confirmar (se cotiza por WhatsApp). */
+  /**
+   * Precio final por unidad en CLP (el par cuesta el doble).
+   * null = precio a confirmar (se cotiza por WhatsApp).
+   */
   precio: number | null;
-  venta: Venta;
   imagen: string;
   ancho: number;
   alto: number;
@@ -48,7 +42,6 @@ export const productos: Producto[] = datos.map((d) => ({
   nombre: d.titulo,
   metal: d.metal as Metal,
   precio: d.precio,
-  venta: d.venta as Venta,
   imagen: d.imagen,
   ancho: d.ancho,
   alto: d.alto,

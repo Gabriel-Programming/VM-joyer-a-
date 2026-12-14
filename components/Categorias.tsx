@@ -4,7 +4,7 @@ import Link from "next/link";
 const categorias = [
   {
     titulo: "Argollas de matrimonio",
-    detalle: "70 modelos en plata con oro · precio por el par",
+    detalle: "70 modelos en plata con oro · uno o el par",
     href: "/#matrimonio",
     imagen: "/joyas/catalogo/matrimonio-62.jpg",
     alt: "Par de argollas de matrimonio en plata 950 con lámina de oro",

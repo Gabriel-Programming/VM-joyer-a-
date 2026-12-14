@@ -4,7 +4,6 @@ import {
   productos as catalogoLocal,
   type Metal,
   type Producto,
-  type Venta,
 } from "./productos";
 
 type ProductoMedusa = {
@@ -17,7 +16,6 @@ type ProductoMedusa = {
     alto?: number;
     alt?: string;
     destacado?: boolean;
-    venta?: Venta;
   } | null;
   variants: { calculated_price?: { calculated_amount?: number } }[] | null;
 };
@@ -70,7 +68,6 @@ async function catalogoMedusa(): Promise<Producto[] | null> {
       metal: p.metadata!.metal!,
       // Sin precio en Medusa = precio a confirmar (se cotiza por WhatsApp).
       precio: p.variants?.[0]?.calculated_price?.calculated_amount ?? null,
-      venta: p.metadata!.venta ?? "a-eleccion",
       imagen: p.metadata!.imagen!,
       ancho: p.metadata!.ancho ?? 1000,
       alto: p.metadata!.alto ?? 1000,

@@ -5,13 +5,6 @@ import { MATERIAL, formatoPrecio, type Producto } from "@/lib/productos";
 export default function TarjetaProducto({ producto }: { producto: Producto }) {
   const colorMetal =
     producto.metal === "plata" ? "text-plata-profunda" : "text-oro-profundo";
-  // Argollas de matrimonio: el precio es por el par. Plata y oro: por unidad.
-  const detalle =
-    producto.venta === "par"
-      ? "El par"
-      : producto.venta === "a-eleccion"
-        ? "Por unidad"
-        : "A pedido";
 
   return (
     <Link
@@ -49,7 +42,7 @@ export default function TarjetaProducto({ producto }: { producto: Producto }) {
               {formatoPrecio(producto.precio)}
             </span>
           )}
-          <span className="text-[13.5px] text-texto">{detalle}</span>
+          <span className="text-[13.5px] text-texto">Por unidad</span>
         </span>
       </span>
     </Link>

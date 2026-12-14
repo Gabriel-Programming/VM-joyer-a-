@@ -3,12 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  LINEA,
-  MATERIAL,
-  formatoPrecio,
-  type Producto,
-} from "@/lib/productos";
+import { LINEA, MATERIAL, formatoPrecio, type Producto } from "@/lib/productos";
 import { TALLA_MAX, TALLA_MIN, useTallaGuardada } from "@/lib/tallas";
 import { WHATSAPP_TEXTO, WHATSAPP_URL } from "@/lib/contacto";
 import { medusa, medusaConfigurado } from "@/lib/medusa";
@@ -39,17 +34,13 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
   const tallaGuardada = useTallaGuardada();
   const { agregar } = useCarrito();
 
-  // Plata y oro se venden por unidad: el cliente elige uno o el par.
-  // Las argollas de matrimonio (bicolor) siempre son el par, a precio fijo.
-  const eligeCantidad = producto.venta === "a-eleccion";
-  const conStock = producto.metal !== "bicolor";
-  const [quierePar, setQuierePar] = useState(false);
-  const esPar = producto.venta === "par" || (eligeCantidad && quierePar);
+  // Todo se vende por unidad: el cliente elige uno o el par (el par cuesta el
+  // doble y pide una talla para cada anillo).
+  const [esPar, setEsPar] = useState(false);
 
   const [tallaElegida1, setTalla1] = useState<number | null>(null);
   const [talla2, setTalla2] = useState<number | null>(null);
   const [variantes, setVariantes] = useState<Variantes>({});
-  const [varianteUnica, setVarianteUnica] = useState<string | null>(null);
   const [estadoStock, setEstadoStock] = useState<EstadoStock>(
     medusaConfigurado ? "cargando" : "sin-conexion",
   );
@@ -64,14 +55,14 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
     medusa<RespuestaStock>("/store/products", {
       query: {
         handle: producto.slug,
-        fields: "variants.id,variants.options.value,+variants.inventory_quantity",
+        fields:
+          "variants.id,variants.options.value,+variants.inventory_quantity",
       },
     })
       .then(({ products }) => {
         if (!vigente) return;
-        const lista = products[0]?.variants ?? [];
         const mapa: Variantes = {};
-        for (const v of lista) {
+        for (const v of products[0]?.variants ?? []) {
           const talla = Number(v.options[0]?.value);
           if (Number.isInteger(talla)) {
             mapa[talla] = {
@@ -81,8 +72,6 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
           }
         }
         setVariantes(mapa);
-        // Argollas de matrimonio: una sola variante ("Par"); las tallas van en el pedido.
-        setVarianteUnica(lista.length === 1 ? lista[0].id : null);
         setEstadoStock("ok");
       })
       .catch(() => {
@@ -99,18 +88,15 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
   const disponiblesDe = (n: number) => variantes[n]?.disponibles ?? 0;
 
   const precioTotal =
-    producto.precio === null
-      ? null
-      : eligeCantidad && quierePar
-        ? producto.precio * 2
-        : producto.precio;
+    producto.precio === null ? null : producto.precio * (esPar ? 2 : 1);
 
   const detalleTallas = esPar
     ? `par en tallas ${talla1 ?? "?"} y ${talla2 ?? "?"}`
     : `talla ${talla1 ?? "?"}`;
 
   // Sin precio o sin conexión con la tienda, el pedido se hace por WhatsApp.
-  const porWhatsApp = producto.precio === null || estadoStock === "sin-conexion";
+  const porWhatsApp =
+    producto.precio === null || estadoStock === "sin-conexion";
   const mensajeWhatsApp = `Hola, quiero ${
     producto.precio === null ? "cotizar" : "pedir"
   } el ${producto.nombre} (${
@@ -122,20 +108,11 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
     setAgregando(true);
     setAviso(null);
     try {
-      if (!conStock) {
-        if (!varianteUnica) throw new Error("sin variante");
-        await agregar(varianteUnica, {
-          detalle: esPar
-            ? `Par · tallas ${talla1} y ${talla2}`
-            : `Talla ${talla1}`,
-        });
-      } else {
-        const v1 = variantes[talla1];
-        const v2 = esPar && talla2 !== null ? variantes[talla2] : undefined;
-        if (!v1 || (esPar && !v2)) throw new Error("sin variante");
-        await agregar(v1.id);
-        if (v2) await agregar(v2.id);
-      }
+      const v1 = variantes[talla1];
+      const v2 = esPar && talla2 !== null ? variantes[talla2] : undefined;
+      if (!v1 || (esPar && !v2)) throw new Error("sin variante");
+      await agregar(v1.id);
+      if (v2) await agregar(v2.id);
       setAviso({
         tipo: "ok",
         texto: esPar
@@ -154,14 +131,19 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 pt-5 pb-16 sm:gap-8 sm:px-8 sm:pt-7 sm:pb-24">
-      <nav aria-label="Ruta" className="flex flex-wrap gap-2 text-sm text-texto">
+      <nav
+        aria-label="Ruta"
+        className="flex flex-wrap gap-2 text-sm text-texto"
+      >
         <Link href="/" className="hover:text-oro-profundo">
           Inicio
         </Link>
         <span aria-hidden="true">/</span>
         <Link
           href={
-            producto.metal === "bicolor" ? "/#matrimonio" : `/#${producto.metal}`
+            producto.metal === "bicolor"
+              ? "/#matrimonio"
+              : `/#${producto.metal}`
           }
           className="hover:text-oro-profundo"
         >
@@ -195,59 +177,59 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
             </h1>
             <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
               {precioTotal === null ? (
-                <span className="text-[26px] font-medium">Precio a confirmar</span>
+                <span className="text-[26px] font-medium">
+                  Precio a confirmar
+                </span>
               ) : (
                 <span className="text-[28px] font-medium">
                   {formatoPrecio(precioTotal)}
                 </span>
               )}
               <span className="text-[14.5px] text-texto">
-                {producto.venta === "par"
-                  ? "Por el par de argollas"
-                  : eligeCantidad && quierePar
-                    ? `El par · ${formatoPrecio(producto.precio ?? 0)} cada uno`
+                {producto.precio === null
+                  ? "Por unidad · el par cuesta el doble"
+                  : esPar
+                    ? `El par · ${formatoPrecio(producto.precio)} cada uno`
                     : "Precio final por unidad"}
               </span>
             </div>
           </div>
 
-          {eligeCantidad && (
-            <div className="flex flex-col gap-3 border-t border-linea pt-6">
-              <span
-                id="cantidad-rotulo"
-                className="text-[15px] font-medium tracking-[0.08em] uppercase"
-              >
-                ¿Cuántos?
-              </span>
-              <div
-                role="group"
-                aria-labelledby="cantidad-rotulo"
-                className="grid grid-cols-2 gap-2 sm:max-w-md"
-              >
-                {[
-                  { par: false, texto: "Solo uno" },
-                  { par: true, texto: "El par (2)" },
-                ].map((o) => (
-                  <button
-                    key={o.texto}
-                    type="button"
-                    aria-pressed={quierePar === o.par}
-                    onClick={() => {
-                      setQuierePar(o.par);
-                      setAviso(null);
-                    }}
-                    className={`min-h-12 cursor-pointer border text-[15px] ${
-                      quierePar === o.par
-                        ? "border-tinta bg-tinta text-marfil"
-                        : "border-linea bg-papel hover:border-tinta"
-                    }`}
-                  >
-                    {o.texto}
-                  </button>
-                ))}
-              </div>
+          <div className="flex flex-col gap-3 border-t border-linea pt-6">
+            <span
+              id="cantidad-rotulo"
+              className="text-[15px] font-medium tracking-[0.08em] uppercase"
+            >
+              ¿Cuántos?
+            </span>
+            <div
+              role="group"
+              aria-labelledby="cantidad-rotulo"
+              className="grid grid-cols-2 gap-2 sm:max-w-md"
+            >
+              {[
+                { par: false, texto: "Solo uno" },
+                { par: true, texto: "El par (2)" },
+              ].map((o) => (
+                <button
+                  key={o.texto}
+                  type="button"
+                  aria-pressed={esPar === o.par}
+                  onClick={() => {
+                    setEsPar(o.par);
+                    setAviso(null);
+                  }}
+                  className={`min-h-12 cursor-pointer border text-[15px] ${
+                    esPar === o.par
+                      ? "border-tinta bg-tinta text-marfil"
+                      : "border-linea bg-papel hover:border-tinta"
+                  }`}
+                >
+                  {o.texto}
+                </button>
+              ))}
             </div>
-          )}
+          </div>
 
           <div className="flex flex-col gap-5 border-t border-linea pt-6">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
@@ -272,7 +254,6 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
                 setTalla1(n);
                 setAviso(null);
               }}
-              conStock={conStock}
               disponiblesDe={disponiblesDe}
             />
             {esPar && (
@@ -284,23 +265,20 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
                   setTalla2(n);
                   setAviso(null);
                 }}
-                conStock={conStock}
                 disponiblesDe={disponiblesDe}
               />
             )}
 
-            {conStock && (
-              <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-[13.5px] text-texto">
-                <span className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 rounded-full bg-tinta"
-                  />
-                  Con punto: lista para despacho
-                </span>
-                <span>Sin punto: se fabrica a pedido</span>
-              </div>
-            )}
+            <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-[13.5px] text-texto">
+              <span className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="size-1.5 rounded-full bg-tinta"
+                />
+                Con punto: lista para despacho
+              </span>
+              <span>Sin punto: se fabrica a pedido</span>
+            </div>
           </div>
 
           {/* Disponibilidad de lo elegido */}
@@ -308,16 +286,7 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
             aria-live="polite"
             className="flex flex-col gap-1 border border-linea bg-papel px-5 py-4.5"
           >
-            {!conStock ? (
-              <>
-                <strong className="font-medium">Se fabrica a pedido</strong>
-                <span className="text-[15px] text-texto">
-                  {producto.precio === null
-                    ? "Te confirmamos el precio y el plazo de fabricación por WhatsApp."
-                    : "Lista en [PLAZO] días hábiles desde la confirmación del pago."}
-                </span>
-              </>
-            ) : talla1 === null ? (
+            {talla1 === null ? (
               <>
                 <strong className="font-medium">Elige tu talla</strong>
                 <span className="text-[15px] text-texto">
@@ -329,11 +298,13 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
               <span className="text-[15px] text-texto">
                 Consultando disponibilidad en el taller…
               </span>
-            ) : estadoStock === "sin-conexion" ? (
+            ) : estadoStock === "sin-conexion" || producto.precio === null ? (
               <>
                 <strong className="font-medium">Fabricación a pedido</strong>
                 <span className="text-[15px] text-texto">
-                  Te confirmamos disponibilidad y plazo por WhatsApp.
+                  {producto.precio === null
+                    ? "Te confirmamos el precio, la disponibilidad y el plazo por WhatsApp."
+                    : "Te confirmamos disponibilidad y plazo por WhatsApp."}
                 </span>
               </>
             ) : (
@@ -398,7 +369,10 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
                 className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 bg-tinta px-5 py-3.5 text-[15px] text-marfil"
               >
                 <span>{aviso.texto}</span>
-                <Link href="/carrito" className="border-b border-oro-claro text-oro-claro">
+                <Link
+                  href="/carrito"
+                  className="border-b border-oro-claro text-oro-claro"
+                >
                   Ver carrito
                 </Link>
               </div>
@@ -437,14 +411,12 @@ function SelectorTalla({
   titulo,
   talla,
   onElegir,
-  conStock,
   disponiblesDe,
 }: {
   id: string;
   titulo: string;
   talla: number | null;
   onElegir: (n: number) => void;
-  conStock: boolean;
   disponiblesDe: (n: number) => number;
 }) {
   return (
@@ -462,17 +434,13 @@ function SelectorTalla({
       >
         {TALLAS.map((n) => {
           const elegida = n === talla;
-          const lista = conStock && disponiblesDe(n) > 0;
+          const lista = disponiblesDe(n) > 0;
           return (
             <button
               key={n}
               type="button"
               aria-pressed={elegida}
-              aria-label={
-                conStock
-                  ? `Talla ${n}, ${lista ? "lista para despacho" : "se fabrica a pedido"}`
-                  : `Talla ${n}`
-              }
+              aria-label={`Talla ${n}, ${lista ? "lista para despacho" : "se fabrica a pedido"}`}
               onClick={() => onElegir(n)}
               className={`flex size-13.5 cursor-pointer flex-col items-center justify-center gap-0.5 border text-base ${
                 elegida
@@ -481,18 +449,16 @@ function SelectorTalla({
               }`}
             >
               <span>{n}</span>
-              {conStock && (
-                <span
-                  aria-hidden="true"
-                  className={`size-1.5 rounded-full ${
-                    lista
-                      ? elegida
-                        ? "bg-marfil"
-                        : "bg-tinta"
-                      : "bg-transparent"
-                  }`}
-                />
-              )}
+              <span
+                aria-hidden="true"
+                className={`size-1.5 rounded-full ${
+                  lista
+                    ? elegida
+                      ? "bg-marfil"
+                      : "bg-tinta"
+                    : "bg-transparent"
+                }`}
+              />
             </button>
           );
         })}

@@ -1,10 +1,12 @@
 /**
  * Carga los 142 modelos de los tres catálogos de VM Joyería:
- *  - Plata 950 nacional (49): se vende por unidad; el cliente elige una o el par.
- *  - Oro 18 kilates (23): igual que plata.
- *  - Argollas de matrimonio en plata con lámina de oro (70): se venden por el par
- *    a precio fijo. Quedan SIN precio hasta que el cliente entregue el precio al
- *    público (el catálogo trae precios de mayorista).
+ *  - Plata 950 nacional (49)
+ *  - Oro 18 kilates (23)
+ *  - Argollas de matrimonio en plata con lámina de oro (70)
+ * Todo se vende por unidad, con una variante por talla; el cliente elige una o
+ * el par (el par cuesta el doble). Las argollas de matrimonio quedan SIN precio
+ * hasta que el cliente entregue el precio al público (el catálogo trae precios
+ * de mayorista); mientras tanto la tienda las cotiza por WhatsApp.
  *
  *   npx medusa exec ./src/scripts/catalogo-completo.ts
  *
@@ -46,8 +48,6 @@ type Joya = {
   alto: number
   alt: string
   destacado: boolean
-  /** a-eleccion: una o el par · par: el par a precio fijo · unidad: un solo anillo */
-  venta: "a-eleccion" | "par" | "unidad"
 }
 
 const MATERIAL: Record<Metal, string> = {
@@ -70,7 +70,6 @@ function metadataDe(j: Joya) {
     alto: j.alto,
     alt: j.alt,
     destacado: j.destacado,
-    venta: j.venta,
   }
 }
 
@@ -212,26 +211,8 @@ export default async function catalogoCompleto({ container }: ExecArgs) {
       sales_channels: [{ id: canal.id }],
     }
 
-    if (j.metal === "bicolor") {
-      // Argollas de matrimonio: una sola variante. Las dos tallas (una por
-      // persona) viajan en el pedido. Se fabrican a pedido: sin control de stock.
-      const nombre = j.venta === "par" ? "Par" : "Unidad"
-      return {
-        ...base,
-        options: [{ title: "Venta", values: [nombre] }],
-        variants: [
-          {
-            title: nombre,
-            sku: `${j.handle}-${nombre}`.toUpperCase(),
-            options: { Venta: nombre },
-            prices: j.precio ? [{ amount: j.precio, currency_code: "clp" }] : [],
-            manage_inventory: false,
-          },
-        ],
-      }
-    }
-
-    // Plata y oro: una variante por talla, precio por unidad (el par = 2 unidades).
+    // Una variante por talla, precio por unidad (el par = 2 unidades).
+    // Sin precio (argollas de matrimonio) la variante queda sin precio en CLP.
     return {
       ...base,
       options: [{ id: opcionTalla!.id }],
@@ -239,7 +220,7 @@ export default async function catalogoCompleto({ container }: ExecArgs) {
         title: `Talla ${talla}`,
         sku: `${j.handle}-t${talla}`.toUpperCase(),
         options: { Talla: talla },
-        prices: [{ amount: j.precio!, currency_code: "clp" }],
+        prices: j.precio ? [{ amount: j.precio, currency_code: "clp" }] : [],
         manage_inventory: true,
         allow_backorder: true,
       })),
@@ -252,10 +233,8 @@ export default async function catalogoCompleto({ container }: ExecArgs) {
       input: { products: tanda.map(producto) as any },
     })
 
-    // Stock inicial 0 en el taller para las tallas de plata y oro.
-    const skus = tanda
-      .filter((j) => j.metal !== "bicolor")
-      .flatMap((j) => TALLAS.map((t) => `${j.handle}-t${t}`.toUpperCase()))
+    // Stock inicial 0 en el taller para cada talla.
+    const skus = tanda.flatMap((j) => TALLAS.map((t) => `${j.handle}-t${t}`.toUpperCase()))
     if (skus.length) {
       const { data: variantes } = await query.graph({
         entity: "variant",

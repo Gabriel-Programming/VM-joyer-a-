@@ -87,10 +87,8 @@ export default function Coleccion({ productos }: { productos: Producto[] }) {
 
         {filtro !== "destacados" && (
           <p className="-mt-3 text-[15px] text-texto" aria-live="polite">
-            {lista.length} modelos
-            {filtro === "bicolor"
-              ? " · el precio es por el par de argollas"
-              : " · el precio es por unidad; puedes pedir una o el par"}
+            {lista.length} modelos · el precio es por unidad; puedes pedir uno
+            o el par
           </p>
         )}
 

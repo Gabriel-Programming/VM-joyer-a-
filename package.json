@@ -10,9 +10,11 @@
   },
   "dependencies": {
     "next": "16.4.6",
+    "photoswipe": "^5.4.4",
     "postgres": "^3.4.11",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "swiper": "^14.5.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

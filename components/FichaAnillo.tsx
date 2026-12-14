@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { LINEA, MATERIAL, formatoPrecio, type Producto } from "@/lib/productos";
 import { TALLA_MAX, TALLA_MIN, useTallaGuardada } from "@/lib/tallas";
 import { WHATSAPP_TEXTO, WHATSAPP_URL } from "@/lib/contacto";
 import { medusa, medusaConfigurado } from "@/lib/medusa";
 import { useCarrito } from "./CarritoProvider";
+import GaleriaZoom from "./GaleriaZoom";
 
 const TALLAS = Array.from(
   { length: TALLA_MAX - TALLA_MIN + 1 },
@@ -180,15 +180,15 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
       </nav>
 
       <div className="grid items-start gap-x-10 gap-y-9 md:grid-cols-2 lg:gap-x-18">
-        {/* La galería con Swiper y el zoom con PhotoSwipe llegan en la fase 6 */}
-        <Image
-          src={producto.imagen}
-          alt={producto.alt}
-          width={producto.ancho}
-          height={producto.alto}
-          preload
-          sizes="(min-width: 768px) 45vw, 90vw"
-          className="aspect-[9/10] w-full object-cover md:sticky md:top-6"
+        <GaleriaZoom
+          fotos={[
+            {
+              src: producto.imagen,
+              ancho: producto.ancho,
+              alto: producto.alto,
+              alt: producto.alt,
+            },
+          ]}
         />
 
         <div className="flex flex-col gap-6.5">

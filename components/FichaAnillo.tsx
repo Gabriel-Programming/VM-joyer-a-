@@ -41,17 +41,39 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
   const [tallaElegida1, setTalla1] = useState<number | null>(null);
   const [talla2, setTalla2] = useState<number | null>(null);
   const [variantes, setVariantes] = useState<Variantes>({});
-  const [estadoStock, setEstadoStock] = useState<EstadoStock>(
-    medusaConfigurado ? "cargando" : "sin-conexion",
-  );
+  const [estadoStock, setEstadoStock] = useState<EstadoStock>("cargando");
   const [agregando, setAgregando] = useState(false);
   const [aviso, setAviso] = useState<Aviso>(null);
 
   // El stock se pide en vivo a Medusa cada vez que se abre la ficha: así nunca
   // se muestra una unidad que ya no está (adiós stock fantasma).
   useEffect(() => {
-    if (!medusaConfigurado) return;
     let vigente = true;
+    // Sin servidor de Medusa (la página publicada), el stock se lee de la base
+    // de Medusa en solo lectura: misma información, pero el pedido va por WhatsApp.
+    if (!medusaConfigurado) {
+      fetch(`/api/stock/${encodeURIComponent(producto.slug)}`, {
+        cache: "no-store",
+      })
+        .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+        .then((datos: { tallas: { talla: number; disponibles: number }[] }) => {
+          if (!vigente) return;
+          const mapa: Variantes = {};
+          for (const t of datos.tallas) {
+            if (Number.isInteger(t.talla)) {
+              mapa[t.talla] = { id: "", disponibles: t.disponibles };
+            }
+          }
+          setVariantes(mapa);
+          setEstadoStock("ok");
+        })
+        .catch(() => {
+          if (vigente) setEstadoStock("sin-conexion");
+        });
+      return () => {
+        vigente = false;
+      };
+    }
     medusa<RespuestaStock>("/store/products", {
       query: {
         handle: producto.slug,
@@ -95,8 +117,12 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
     : `talla ${talla1 ?? "?"}`;
 
   // Sin precio o sin conexión con la tienda, el pedido se hace por WhatsApp.
+  // Sin precio, sin servidor de Medusa (no hay carrito) o sin conexión, el
+  // pedido se hace por WhatsApp con el modelo y las tallas ya escritos.
   const porWhatsApp =
-    producto.precio === null || estadoStock === "sin-conexion";
+    producto.precio === null ||
+    !medusaConfigurado ||
+    estadoStock === "sin-conexion";
   const mensajeWhatsApp = `Hola, quiero ${
     producto.precio === null ? "cotizar" : "pedir"
   } el ${producto.nombre} (${

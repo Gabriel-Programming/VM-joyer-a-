@@ -39,6 +39,7 @@ Requisito: PostgreSQL instalado y con el servicio iniciado.
    npx medusa exec ./src/scripts/seed-vm.ts
    npx medusa exec ./src/scripts/solo-chile.ts        # solo Chile: CLP, IVA 19 %, envíos del taller
    npx medusa exec ./src/scripts/catalogo-completo.ts # los 142 modelos con sus categorías
+   npx medusa exec ./src/scripts/completar-precios.ts # precio a las tallas que no tienen
    ```
 
 5. Crea el archivo `.env.local` en la raíz del proyecto con las dos líneas que imprime el script al terminar.
@@ -98,3 +99,17 @@ Las tipografías (Cormorant Garamond y Jost) se cargan en `app/layout.tsx`.
 - Las 70 argollas de matrimonio (plata con oro) no tienen precio: el catálogo del cliente trae precios de mayorista. Se cotizan por WhatsApp hasta cargar el precio al público en Medusa.
 - Falta confirmar con el cliente: plazo de fabricación (`[PLAZO]`), dirección del taller y política de cambios.
 - Aún no están integrados Sanity, Swiper ni PhotoSwipe.
+
+## Página publicada sin servidor de Medusa (gratis)
+
+La tienda en Vercel lee **directo la base de Medusa en Supabase**, en solo lectura:
+lo que se cambie en el panel de Medusa (precios, fotos, nombres, stock) aparece en
+la página al minuto. Los pedidos se cierran por WhatsApp hasta tener Medusa en internet.
+
+- Rol `tienda_lectura`: solo puede leer las vistas `tienda.productos` y `tienda.stock`
+  (nada de clientes, pedidos ni usuarios).
+- Variable `CATALOGO_DB_URL` en Vercel (Settings → Environment Variables), con el
+  pooler de Supabase en modo transacción (puerto 6543).
+- `app/api/stock/[handle]`: stock por talla en vivo para la ficha.
+- `app/api/mantener-activa` + `vercel.json`: una visita diaria para que Supabase
+  (plan gratis) no pause la base por inactividad.

@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { medusa, medusaConfigurado, obtenerRegionChile } from "./medusa";
+import { bd, bdConfigurada, type FilaProducto } from "./bd";
 import {
   productos as catalogoLocal,
   type Metal,
@@ -33,19 +34,20 @@ async function catalogoMedusa(): Promise<Producto[] | null> {
     const region_id = await obtenerRegionChile();
     // Son 142 modelos: se piden de a 100 hasta tenerlos todos.
     for (let offset = 0; ; offset += 100) {
-      const pagina = await medusa<{ products: ProductoMedusa[]; count: number }>(
-        "/store/products",
-        {
-          query: {
-            region_id,
-            limit: "100",
-            offset: String(offset),
-            fields: "handle,title,metadata,*variants.calculated_price",
-          },
+      const pagina = await medusa<{
+        products: ProductoMedusa[];
+        count: number;
+      }>("/store/products", {
+        query: {
+          region_id,
+          limit: "100",
+          offset: String(offset),
+          fields: "handle,title,metadata,*variants.calculated_price",
         },
-      );
+      });
       products.push(...pagina.products);
-      if (products.length >= pagina.count || pagina.products.length === 0) break;
+      if (products.length >= pagina.count || pagina.products.length === 0)
+        break;
     }
   } catch (error) {
     console.warn(
@@ -55,32 +57,85 @@ async function catalogoMedusa(): Promise<Producto[] | null> {
     return null;
   }
 
+  return ordenar(
+    products
+      .filter((p) => p.metadata?.imagen && p.metadata.metal)
+      .map((p) => ({
+        slug: p.handle,
+        nombre: p.title,
+        metal: p.metadata!.metal!,
+        // Sin precio en Medusa = precio a confirmar (se cotiza por WhatsApp).
+        precio: p.variants?.[0]?.calculated_price?.calculated_amount ?? null,
+        imagen: p.metadata!.imagen!,
+        ancho: p.metadata!.ancho ?? 1000,
+        alto: p.metadata!.alto ?? 1000,
+        alt: p.metadata!.alt ?? p.title,
+        destacado: p.metadata!.destacado === true,
+      })),
+  );
+}
+
+// Sin servidor de Medusa (la tienda publicada gratis en Vercel): se lee la
+// misma base de Medusa en Supabase, en solo lectura. Lo que se cambie en el
+// panel de Medusa (precio, foto, nombre) aparece en la página al minuto.
+async function catalogoBD(): Promise<Producto[] | null> {
+  "use cache";
+  cacheLife("minutes");
+
+  let filas: FilaProducto[];
+  try {
+    filas = await bd()<FilaProducto[]>`
+      select handle, title, metadata, precio from tienda.productos
+    `;
+  } catch (error) {
+    console.warn(
+      "[catálogo] La base no respondió; se muestra el catálogo de respaldo.",
+      error instanceof Error ? error.message : error,
+    );
+    return null;
+  }
+
+  return ordenar(
+    filas
+      .map((f) => ({
+        ...f,
+        m: (f.metadata ?? {}) as ProductoMedusa["metadata"],
+      }))
+      .filter((f) => f.m?.imagen && f.m.metal)
+      .map((f) => ({
+        slug: f.handle,
+        nombre: f.title,
+        metal: f.m!.metal!,
+        precio: f.precio === null ? null : Number(f.precio),
+        imagen: f.m!.imagen!,
+        ancho: f.m!.ancho ?? 1000,
+        alto: f.m!.alto ?? 1000,
+        alt: f.m!.alt ?? f.title,
+        destacado: f.m!.destacado === true,
+      })),
+  );
+}
+
+function ordenar(lista: Producto[]): Producto[] {
   const orden = (slug: string) => {
     const i = catalogoLocal.findIndex((p) => p.slug === slug);
     return i === -1 ? Number.MAX_SAFE_INTEGER : i;
   };
-
-  return products
-    .filter((p) => p.metadata?.imagen && p.metadata.metal)
-    .map((p) => ({
-      slug: p.handle,
-      nombre: p.title,
-      metal: p.metadata!.metal!,
-      // Sin precio en Medusa = precio a confirmar (se cotiza por WhatsApp).
-      precio: p.variants?.[0]?.calculated_price?.calculated_amount ?? null,
-      imagen: p.metadata!.imagen!,
-      ancho: p.metadata!.ancho ?? 1000,
-      alto: p.metadata!.alto ?? 1000,
-      alt: p.metadata!.alt ?? p.title,
-      destacado: p.metadata!.destacado === true,
-    }))
-    .sort((a, b) => orden(a.slug) - orden(b.slug));
+  return lista.sort((a, b) => orden(a.slug) - orden(b.slug));
 }
 
-/** Catálogo desde Medusa; si no responde, el catálogo de respaldo local. */
+/**
+ * Catálogo de la tienda, de la fuente más completa disponible:
+ * 1. Medusa (en el computador del taller, con carrito);
+ * 2. la base de Medusa en Supabase, en solo lectura (la página publicada);
+ * 3. el catálogo de respaldo local, si nada responde.
+ */
 export async function obtenerCatalogo(): Promise<Producto[]> {
-  if (!medusaConfigurado) return catalogoLocal;
-  const productos = await catalogoMedusa();
+  const productos = medusaConfigurado
+    ? await catalogoMedusa()
+    : bdConfigurada
+      ? await catalogoBD()
+      : null;
   return productos && productos.length > 0 ? productos : catalogoLocal;
 }
 

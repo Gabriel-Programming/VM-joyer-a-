@@ -7,7 +7,6 @@ const enlaces = [
   { href: "/#matrimonio", texto: "Matrimonio" },
   { href: "/#plata", texto: "Plata 950" },
   { href: "/#oro", texto: "Oro 18K" },
-  { href: "/producto/plata-modelo-17", texto: "Compromiso" },
   { href: "/medidor", texto: "Mide tu talla", destacado: true },
 ];
 

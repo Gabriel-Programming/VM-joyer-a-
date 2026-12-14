@@ -15,7 +15,6 @@ const columnas = [
       { href: "/#matrimonio", texto: "Argollas de matrimonio" },
       { href: "/#plata", texto: "Plata 950 nacional" },
       { href: "/#oro", texto: "Oro 18 kilates" },
-      { href: "/producto/plata-modelo-17", texto: "Anillos de compromiso" },
     ],
   },
   {

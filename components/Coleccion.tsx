@@ -32,14 +32,39 @@ export default function Coleccion({ productos }: { productos: Producto[] }) {
     setMostrar(POR_PAGINA);
   };
 
+  // El menú, las categorías y el pie de página enlazan a /#plata, /#oro y
+  // /#matrimonio. Next.js cambia el ancla sin avisar (no hay evento
+  // "hashchange"), así que se escuchan los clics en esos enlaces.
   useEffect(() => {
-    const alCambiarAncla = () => {
-      const f = POR_ANCLA[window.location.hash];
-      if (f) elegir(f);
+    const desdeAncla = (hash: string) => {
+      const f = POR_ANCLA[hash];
+      if (!f) return false;
+      elegir(f);
+      return true;
     };
-    alCambiarAncla();
+    // Llegando desde otra página con el ancla ya puesta
+    desdeAncla(window.location.hash);
+
+    const alHacerClic = (e: MouseEvent) => {
+      const enlace = (e.target as Element | null)?.closest?.("a[href]");
+      if (!(enlace instanceof HTMLAnchorElement)) return;
+      const url = new URL(enlace.href);
+      if (url.pathname !== window.location.pathname) return;
+      if (desdeAncla(url.hash)) {
+        // Baja a la colección aunque el ancla ya estuviera puesta
+        requestAnimationFrame(() =>
+          document.getElementById("coleccion")?.scrollIntoView(),
+        );
+      }
+    };
+    const alCambiarAncla = () => desdeAncla(window.location.hash);
+
+    document.addEventListener("click", alHacerClic);
     window.addEventListener("hashchange", alCambiarAncla);
-    return () => window.removeEventListener("hashchange", alCambiarAncla);
+    return () => {
+      document.removeEventListener("click", alHacerClic);
+      window.removeEventListener("hashchange", alCambiarAncla);
+    };
   }, []);
 
   const lista =

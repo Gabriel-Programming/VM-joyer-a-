@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { decimal, guardarTalla, tallaDesdeContorno } from "@/lib/tallas";
 
@@ -11,6 +12,40 @@ const TARJETA = { ancho: 53.98, alto: 85.6, radio: 3.18 };
 const REGLA_MM = 80;
 const limitar = (v: number, min: number, max: number) =>
   Math.min(max, Math.max(min, v));
+
+// Pasos de la tira de papel, con las fotos de la guía "Toma de medida virtual"
+// de los catálogos del cliente.
+const PASOS_TIRA = [
+  {
+    imagen: "/joyas/medida/paso-1.jpg",
+    alto: 287,
+    alt: "Manos recortando una tira de papel con tijeras",
+    texto: <>Recorta una tira de papel.</>,
+  },
+  {
+    imagen: "/joyas/medida/paso-2.jpg",
+    alto: 287,
+    alt: "Tira de papel envuelta alrededor de un dedo",
+    texto: <>Envuélvela en tu dedo, sin apretar demasiado.</>,
+  },
+  {
+    imagen: "/joyas/medida/paso-3.jpg",
+    alto: 252,
+    alt: "Marcando con un lápiz el punto donde la tira se superpone",
+    texto: <>Marca con un lápiz donde la tira se superpone.</>,
+  },
+  {
+    imagen: "/joyas/medida/paso-4.jpg",
+    alto: 252,
+    alt: "Tira de papel apoyada sobre una regla, desde el cero",
+    texto: (
+      <>
+        Apóyala en la regla de la pantalla desde el 0 y lleva la{" "}
+        <strong className="font-medium">línea dorada</strong> hasta tu marca.
+      </>
+    ),
+  },
+];
 
 const claseMasMenos =
   "flex size-12 flex-none cursor-pointer items-center justify-center border border-tinta bg-papel text-2xl leading-none hover:bg-arena";
@@ -122,7 +157,7 @@ export default function Medidor() {
             Mide tu talla en pantalla
           </h1>
           <p className="max-w-[30em] text-lg font-light text-texto">
-            Dos pasos, sin imprimir ni recortar. Primero ajustamos la pantalla
+            Dos pasos y sin imprimir nada. Primero ajustamos la pantalla
             a tamaño real; después mides.
           </p>
         </div>
@@ -201,12 +236,32 @@ export default function Medidor() {
             del anillo, sin sobresalir ni dejar borde oscuro.
           </p>
         ) : (
-          <p className="text-lg">
-            Envuelve una tira de papel en tu dedo sin apretar y marca donde se
-            superpone. Apoya la tira sobre la regla, con el extremo en el 0, y
-            lleva la <strong className="font-medium">línea dorada</strong> hasta
-            tu marca.
-          </p>
+          <ol className="grid grid-cols-2 gap-2.5 sm:gap-3">
+            {PASOS_TIRA.map((p, i) => (
+              <li
+                key={p.imagen}
+                className="flex flex-col gap-2.5 border border-linea bg-papel p-1.5 pb-3 sm:p-2 sm:pb-3.5"
+              >
+                <Image
+                  src={p.imagen}
+                  alt={p.alt}
+                  width={452}
+                  height={p.alto}
+                  sizes="(min-width: 1024px) 270px, 45vw"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+                <span className="flex gap-2 px-1 text-[14.5px] leading-snug sm:text-[15px]">
+                  <span
+                    aria-hidden="true"
+                    className="font-display text-[22px] leading-none text-oro-profundo"
+                  >
+                    {i + 1}
+                  </span>
+                  <span>{p.texto}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
         )}
       </div>
 

@@ -5,7 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatoPrecio } from "@/lib/productos";
 import { WHATSAPP_URL } from "@/lib/contacto";
-import { useCarrito } from "./CarritoProvider";
+import { useCarrito, type LineaCarrito } from "./CarritoProvider";
+
+/** "Talla 12" o, en argollas de matrimonio, "Par · tallas 12 y 15". */
+function descripcion(l: LineaCarrito): string {
+  return l.detalle ?? l.talla;
+}
 
 export default function Carrito() {
   const { carrito, listo, quitar } = useCarrito();
@@ -30,7 +35,10 @@ export default function Carrito() {
   const mensaje = [
     "Hola, quiero hacer este pedido:",
     ...lineas.map(
-      (l) => `- ${l.titulo}, ${l.talla.toLowerCase()}: ${formatoPrecio(l.precio)}`,
+      (l) =>
+        `- ${l.titulo}, ${descripcion(l).toLowerCase()}${
+          l.cantidad > 1 ? ` (x${l.cantidad})` : ""
+        }: ${formatoPrecio(l.precio * l.cantidad)}`,
     ),
     `Total: ${formatoPrecio(carrito?.total ?? 0)}`,
   ].join("\n");
@@ -77,10 +85,13 @@ export default function Carrito() {
                   >
                     {l.titulo}
                   </Link>
-                  <span className="text-[15px] text-texto">{l.talla}</span>
+                  <span className="text-[15px] text-texto">
+                    {descripcion(l)}
+                    {l.cantidad > 1 && ` · ${l.cantidad} unidades`}
+                  </span>
                 </div>
                 <span className="text-lg font-medium">
-                  {formatoPrecio(l.precio)}
+                  {formatoPrecio(l.precio * l.cantidad)}
                 </span>
                 <button
                   type="button"

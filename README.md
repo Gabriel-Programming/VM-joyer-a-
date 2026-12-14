@@ -37,6 +37,8 @@ Requisito: PostgreSQL instalado y con el servicio iniciado.
    ```bash
    cd backend\apps\backend
    npx medusa exec ./src/scripts/seed-vm.ts
+   npx medusa exec ./src/scripts/solo-chile.ts        # solo Chile: CLP, IVA 19 %, envíos del taller
+   npx medusa exec ./src/scripts/catalogo-completo.ts # los 142 modelos con sus categorías
    ```
 
 5. Crea el archivo `.env.local` en la raíz del proyecto con las dos líneas que imprime el script al terminar.
@@ -53,19 +55,19 @@ El panel de administración queda en http://localhost:9000/app.
 | `/producto/[slug]` | `app/producto/[slug]/page.tsx` | Ficha de anillo con talla y stock en vivo |
 | `/carrito` | `app/carrito/page.tsx` | Carrito (pedido por WhatsApp) |
 | `/medidor` | `app/medidor/page.tsx` | Medidor de talla en pantalla |
-| `/colgantes` | `app/colgantes/page.tsx` | Ficha de colgante (largo de cadena y dije) |
 
 ## Componentes (`components/`)
 
 - **Inicio:** `Header`, `MenuMovil` (menú desplegable en teléfono y tablet), `Hero`, `FranjaConfianza`, `Categorias`, `Coleccion`, `TarjetaProducto`, `MedidorTeaser`, `PasosPedido`, `Contacto`, `Footer`.
 - **Medidor:** `Medidor`.
-- **Fichas:** `FichaAnillo`, `FichaColgante`.
+- **Ficha:** `FichaAnillo` (una o el par en plata y oro; el par con dos tallas en argollas de matrimonio).
 - **Carrito:** `CarritoProvider` (estado compartido), `BotonCarrito` (contador de la cabecera), `Carrito`.
 
 ## Datos y lógica (`lib/`)
 
 - `medusa.ts`: cliente de la API de tienda de Medusa.
 - `catalogo.ts`: catálogo desde Medusa (en caché unos minutos) con respaldo local.
+- `catalogo-datos.json`: los 142 modelos de los tres catálogos (respaldo local; el script de Medusa usa una copia).
 - `productos.ts`: tipos, formato de precio y catálogo de respaldo.
 - `tallas.ts`: fórmula de talla (contorno en mm − 40) y talla guardada en el navegador.
 - `contacto.ts`: WhatsApp e Instagram.
@@ -93,6 +95,6 @@ Las tipografías (Cormorant Garamond y Jost) se cargan en `app/layout.tsx`.
 
 - El stock inicial del script (Modelo 17, tallas 12, 14 y 16) es de ejemplo.
 - Falta el pago en línea (checkout): hoy el carrito termina en un mensaje de WhatsApp.
-- La ficha de colgante usa textos entre corchetes (`[PRECIO]`, `[X mm]`) y aún no está en Medusa.
+- Las 70 argollas de matrimonio (plata con oro) no tienen precio: el catálogo del cliente trae precios de mayorista. Se cotizan por WhatsApp hasta cargar el precio al público en Medusa.
 - Falta confirmar con el cliente: plazo de fabricación (`[PLAZO]`), dirección del taller y política de cambios.
 - Aún no están integrados Sanity, Swiper ni PhotoSwipe.

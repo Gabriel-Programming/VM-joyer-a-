@@ -4,18 +4,25 @@ import Link from "next/link";
 const categorias = [
   {
     titulo: "Argollas de matrimonio",
-    href: "/#coleccion",
+    detalle: "70 modelos en plata con oro · precio por el par",
+    href: "/#matrimonio",
+    imagen: "/joyas/catalogo/matrimonio-62.jpg",
+    alt: "Par de argollas de matrimonio en plata 950 con lámina de oro",
+  },
+  {
+    titulo: "Plata 950",
+    detalle: "49 modelos · una o el par",
+    href: "/#plata",
     imagen: "/joyas/plata-m46.jpg",
     alt: "Par de argollas de plata con franja texturada y circones",
   },
   {
-    titulo: "Anillos de compromiso",
-    href: "/producto/plata-modelo-17",
-    imagen: "/joyas/plata-m17.jpg",
-    alt: "Anillo solitario de plata con piedra central y nudos laterales",
+    titulo: "Oro 18 kilates",
+    detalle: "23 modelos · una o el par",
+    href: "/#oro",
+    imagen: "/joyas/oro-o12.jpg",
+    alt: "Argollas de oro 18 kilates con hilera de circones",
   },
-  // Sin foto todavía: cuando el cliente la entregue, agrega `imagen` y `alt`.
-  { titulo: "Colgantes y cadenas", href: "/colgantes" },
 ];
 
 export default function Categorias() {
@@ -27,8 +34,8 @@ export default function Categorias() {
       <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
         <h2 className="titulo-seccion">Una joya para cada promesa</h2>
         <p className="max-w-[26em] font-light text-texto">
-          49 modelos en plata 950 y 23 en oro 18 kilates, todos fabricados en
-          el taller.
+          142 modelos en plata 950, oro 18 kilates y plata con oro, todos
+          fabricados en el taller.
         </p>
       </div>
 
@@ -36,23 +43,20 @@ export default function Categorias() {
         {categorias.map((c) => (
           <li key={c.titulo}>
             <Link href={c.href} className="group flex flex-col gap-4.5">
-              {c.imagen ? (
-                <Image
-                  src={c.imagen}
-                  alt={c.alt ?? ""}
-                  width={640}
-                  height={800}
-                  sizes="(min-width: 768px) 30vw, 90vw"
-                  className="aspect-[4/3] w-full object-cover md:aspect-[4/5]"
-                />
-              ) : (
-                <span className="flex aspect-[4/3] w-full items-center justify-center border border-dashed border-oro bg-arena text-sm tracking-[0.14em] text-texto uppercase md:aspect-[4/5]">
-                  [Foto de colgante]
-                </span>
-              )}
+              <Image
+                src={c.imagen}
+                alt={c.alt}
+                width={640}
+                height={800}
+                sizes="(min-width: 768px) 30vw, 90vw"
+                className="aspect-[4/3] w-full object-cover md:aspect-[4/5]"
+              />
               <span className="flex items-baseline justify-between gap-4 border-b border-linea pb-3.5 group-hover:border-oro">
-                <span className="font-display text-[26px] leading-tight sm:text-3xl">
-                  {c.titulo}
+                <span className="flex flex-col gap-1">
+                  <span className="font-display text-[26px] leading-tight sm:text-3xl">
+                    {c.titulo}
+                  </span>
+                  <span className="text-[14.5px] text-texto">{c.detalle}</span>
                 </span>
                 <svg
                   aria-hidden="true"

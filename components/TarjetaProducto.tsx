@@ -4,7 +4,14 @@ import { MATERIAL, formatoPrecio, type Producto } from "@/lib/productos";
 
 export default function TarjetaProducto({ producto }: { producto: Producto }) {
   const colorMetal =
-    producto.metal === "oro" ? "text-oro-profundo" : "text-plata-profunda";
+    producto.metal === "plata" ? "text-plata-profunda" : "text-oro-profundo";
+  // Argollas de matrimonio: el precio es por el par. Plata y oro: por unidad.
+  const detalle =
+    producto.venta === "par"
+      ? "El par"
+      : producto.venta === "a-eleccion"
+        ? "Por unidad"
+        : "A pedido";
 
   return (
     <Link
@@ -25,16 +32,24 @@ export default function TarjetaProducto({ producto }: { producto: Producto }) {
         <span
           className={`text-[11px] tracking-[0.12em] uppercase sm:text-xs sm:tracking-[0.16em] ${colorMetal}`}
         >
-          {MATERIAL[producto.metal]}
+          {producto.metal === "bicolor"
+            ? "Matrimonio · plata con oro"
+            : MATERIAL[producto.metal]}
         </span>
         <span className="font-display text-[22px] leading-tight sm:text-[27px]">
           {producto.nombre}
         </span>
         <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <span className="text-base font-medium sm:text-lg">
-            {formatoPrecio(producto.precio)}
-          </span>
-          <span className="text-[13.5px] text-texto">A pedido</span>
+          {producto.precio === null ? (
+            <span className="text-[15px] font-medium sm:text-base">
+              Precio a confirmar
+            </span>
+          ) : (
+            <span className="text-base font-medium sm:text-lg">
+              {formatoPrecio(producto.precio)}
+            </span>
+          )}
+          <span className="text-[13.5px] text-texto">{detalle}</span>
         </span>
       </span>
     </Link>

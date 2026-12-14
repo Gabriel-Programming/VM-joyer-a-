@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${
       producto.metal === "bicolor" ? "Argollas de matrimonio " : ""
-    }${producto.nombre} · ${MATERIAL[producto.metal]} · VM Joyería`,
+    }${producto.nombre} · ${MATERIAL[producto.metal]} · VM Joyería SpA`,
     description: producto.alt,
   };
 }

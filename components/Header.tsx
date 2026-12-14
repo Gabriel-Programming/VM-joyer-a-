@@ -28,16 +28,16 @@ export default function Header() {
           <Link href="/" className="flex items-center gap-2.5 sm:gap-3">
             <Image
               src="/logo-emblema.png"
-              alt="Emblema de VM Joyería"
+              alt="Emblema de VM Joyería SpA"
               width={60}
               height={60}
               className="size-12 rounded-full mix-blend-multiply sm:size-15"
             />
             <span className="flex flex-col">
-              <span className="font-display text-2xl leading-none font-semibold tracking-[0.02em] sm:text-[28px]">
-                VM Joyería
+              <span className="font-display text-[21px] leading-none font-semibold tracking-[0.01em] whitespace-nowrap min-[400px]:text-2xl sm:text-[28px]">
+                VM Joyería SpA
               </span>
-              <span className="text-[9.5px] tracking-[0.22em] text-oro-profundo uppercase sm:text-[10.5px] sm:tracking-[0.26em]">
+              <span className="text-[9.5px] tracking-[0.22em] whitespace-nowrap text-oro-profundo uppercase max-[359px]:hidden sm:text-[10.5px] sm:tracking-[0.26em]">
                 Elegancia que perdura
               </span>
             </span>

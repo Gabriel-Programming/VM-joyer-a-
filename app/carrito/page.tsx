@@ -4,7 +4,7 @@ import Carrito from "@/components/Carrito";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Tu carrito · VM Joyería",
+  title: "Tu carrito · VM Joyería SpA",
 };
 
 export default function PaginaCarrito() {

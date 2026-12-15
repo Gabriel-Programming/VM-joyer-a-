@@ -65,7 +65,9 @@ async function catalogoMedusa(): Promise<Producto[] | null> {
         nombre: p.title,
         metal: p.metadata!.metal!,
         // Sin precio en Medusa = precio a confirmar (se cotiza por WhatsApp).
-        precio: p.variants?.[0]?.calculated_price?.calculated_amount ?? null,
+        precio: precioValido(
+          p.variants?.[0]?.calculated_price?.calculated_amount,
+        ),
         imagen: p.metadata!.imagen!,
         ancho: p.metadata!.ancho ?? 1000,
         alto: p.metadata!.alto ?? 1000,
@@ -106,7 +108,7 @@ async function catalogoBD(): Promise<Producto[] | null> {
         slug: f.handle,
         nombre: f.title,
         metal: f.m!.metal!,
-        precio: f.precio === null ? null : Number(f.precio),
+        precio: precioValido(f.precio),
         imagen: f.m!.imagen!,
         ancho: f.m!.ancho ?? 1000,
         alto: f.m!.alto ?? 1000,
@@ -114,6 +116,15 @@ async function catalogoBD(): Promise<Producto[] | null> {
         destacado: f.m!.destacado === true,
       })),
   );
+}
+
+// Un precio en cero, negativo o ilegible nunca se muestra: queda como
+// "precio a confirmar" y el pedido se cotiza por WhatsApp.
+function precioValido(valor: unknown): number | null {
+  const numero = Number(valor);
+  return valor !== null && valor !== undefined && Number.isFinite(numero) && numero > 0
+    ? numero
+    : null;
 }
 
 function ordenar(lista: Producto[]): Producto[] {

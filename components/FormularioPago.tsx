@@ -180,7 +180,7 @@ export default function FormularioPago({
               href={enlace}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[54px] items-center justify-center bg-[#1f6b45] px-8 text-[15px] font-medium tracking-[0.14em] text-white uppercase hover:bg-[#17553a]"
+              className="inline-flex min-h-[54px] items-center justify-center bg-[#1f6b45] px-5 text-center text-[15px] font-medium tracking-[0.1em] text-white uppercase hover:bg-[#17553a] sm:px-8 sm:tracking-[0.14em]"
             >
               Abrir WhatsApp de nuevo
             </a>

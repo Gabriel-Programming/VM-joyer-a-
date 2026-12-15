@@ -116,29 +116,44 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
     ? `par en tallas ${talla1 ?? "?"} y ${talla2 ?? "?"}`
     : `talla ${talla1 ?? "?"}`;
 
-  // Sin precio o sin conexión con la tienda, el pedido se hace por WhatsApp.
-  // Sin precio, sin servidor de Medusa (no hay carrito) o sin conexión, el
-  // pedido se hace por WhatsApp con el modelo y las tallas ya escritos.
-  const porWhatsApp =
-    producto.precio === null ||
-    !medusaConfigurado ||
-    estadoStock === "sin-conexion";
-  const mensajeWhatsApp = `Hola, quiero ${
-    producto.precio === null ? "cotizar" : "pedir"
-  } el ${producto.nombre} (${
+  const descripcionModelo = `${producto.nombre} (${
     producto.metal === "bicolor" ? "argollas de matrimonio, " : ""
-  }${MATERIAL[producto.metal].toLowerCase()}), ${detalleTallas}.`;
+  }${MATERIAL[producto.metal].toLowerCase()})`;
+  // Sin precio se cotiza por WhatsApp; con precio, WhatsApp queda para consultas.
+  const mensajeWhatsApp =
+    producto.precio === null
+      ? `Hola, quiero cotizar el ${descripcionModelo}, ${detalleTallas}.`
+      : `Hola, tengo una consulta sobre el ${descripcionModelo}${
+          talla1 !== null ? `, ${detalleTallas}` : ""
+        }.`;
+
+  // Con servidor de Medusa cada talla necesita su variante (llega con el stock);
+  // sin él, el carrito vive en el navegador y no depende de la conexión.
+  const puedeAgregar =
+    producto.precio !== null &&
+    tallasListas &&
+    !agregando &&
+    (!medusaConfigurado || estadoStock === "ok");
 
   const alAgregar = async () => {
-    if (!tallasListas || talla1 === null) return;
+    if (!tallasListas || talla1 === null || producto.precio === null) return;
     setAgregando(true);
     setAviso(null);
     try {
-      const v1 = variantes[talla1];
-      const v2 = esPar && talla2 !== null ? variantes[talla2] : undefined;
-      if (!v1 || (esPar && !v2)) throw new Error("sin variante");
-      await agregar(v1.id);
-      if (v2) await agregar(v2.id);
+      const tallas = esPar && talla2 !== null ? [talla1, talla2] : [talla1];
+      if (medusaConfigurado && tallas.some((t) => !variantes[t]?.id)) {
+        throw new Error("sin variante");
+      }
+      for (const t of tallas) {
+        await agregar({
+          variantId: variantes[t]?.id || undefined,
+          slug: producto.slug,
+          titulo: producto.nombre,
+          talla: `Talla ${t}`,
+          imagen: producto.imagen,
+          precio: producto.precio,
+        });
+      }
       setAviso({
         tipo: "ok",
         texto: esPar
@@ -347,7 +362,7 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
           </div>
 
           <div className="flex flex-col gap-3">
-            {porWhatsApp ? (
+            {producto.precio === null ? (
               <a
                 href={`${WHATSAPP_URL}?text=${encodeURIComponent(mensajeWhatsApp)}`}
                 target="_blank"
@@ -362,23 +377,31 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
                     : "cursor-not-allowed bg-linea text-texto"
                 }`}
               >
-                {producto.precio === null
-                  ? "Cotizar por WhatsApp"
-                  : "Pedir por WhatsApp"}
+                Cotizar por WhatsApp
               </a>
             ) : (
-              <button
-                type="button"
-                onClick={alAgregar}
-                disabled={!tallasListas || agregando || estadoStock !== "ok"}
-                className="min-h-[58px] cursor-pointer bg-tinta px-8 text-[15px] font-medium tracking-[0.14em] text-marfil uppercase hover:bg-oro-profundo disabled:cursor-not-allowed disabled:bg-linea disabled:text-texto"
-              >
-                {agregando
-                  ? "Agregando…"
-                  : esPar
-                    ? "Agregar el par al carrito"
-                    : "Agregar al carrito"}
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={alAgregar}
+                  disabled={!puedeAgregar}
+                  className="min-h-[58px] cursor-pointer bg-tinta px-8 text-[15px] font-medium tracking-[0.14em] text-marfil uppercase hover:bg-oro-profundo disabled:cursor-not-allowed disabled:bg-linea disabled:text-texto"
+                >
+                  {agregando
+                    ? "Agregando…"
+                    : esPar
+                      ? "Agregar el par al carrito"
+                      : "Agregar al carrito"}
+                </button>
+                <a
+                  href={`${WHATSAPP_URL}?text=${encodeURIComponent(mensajeWhatsApp)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[54px] items-center justify-center border border-[#1f6b45] px-8 text-[15px] font-medium tracking-[0.14em] text-[#1f6b45] uppercase hover:bg-[#1f6b45] hover:text-white"
+                >
+                  Consultar por WhatsApp
+                </a>
+              </>
             )}
 
             {!tallasListas && (

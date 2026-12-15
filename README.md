@@ -23,8 +23,10 @@ oro). Vende solo dentro de Chile, en pesos chilenos (CLP) con IVA incluido.
 - **Base de datos:** Supabase. Medusa guarda ahí todo; la tienda solo lee dos
   vistas con un usuario de solo lectura, así que lo que se cambie en el panel
   (precio, stock, foto, nombre) aparece en la tienda en uno o dos minutos.
-- **Pedidos:** por ahora el carrito termina en un mensaje de WhatsApp con el
-  modelo, la cantidad y las tallas. El pago en línea queda para el final.
+- **Pedidos:** el cliente agrega al carrito y en **"Ir a pagar"** completa sus
+  datos (nombre, apellido, dirección, comuna, ciudad y RUT). El pedido llega por
+  WhatsApp con todo escrito; el método de pago figura como "Falta confirmar"
+  hasta integrar el pago en línea, que queda para el final.
 
 ## Estructura del repositorio
 
@@ -125,6 +127,18 @@ en GitHub y sube la app lista a Azure (plan Básico B1, Brazil South, Node 22).
 - El panel **rechaza precios y stock negativos** al guardar (`middlewares.ts`), y
   la tienda muestra "Precio a confirmar" si un precio queda en 0 o negativo.
 
+### Carrito y pedido
+
+- En la ficha: **"Agregar al carrito"** (uno o el par) y **"Consultar por WhatsApp"**.
+  Los modelos sin precio solo muestran "Cotizar por WhatsApp".
+- Sin servidor de Medusa (la tienda publicada), el carrito se guarda en el
+  navegador del cliente; con Medusa configurado usa los carritos de Medusa.
+- **"Ir a pagar"** abre una ventana con nombre, apellido, dirección, comuna
+  (con sugerencias), ciudad y RUT (se formatea solo y se valida el dígito
+  verificador). El método de pago dice "Falta confirmar".
+- Al confirmar se abre WhatsApp con el pedido y los datos; luego el cliente puede
+  vaciar el carrito.
+
 ### Stock por talla
 
 - Cada talla (8 a 24) es una variante con su inventario en "Taller VM Joyería".
@@ -154,7 +168,7 @@ en GitHub y sube la app lista a Azure (plan Básico B1, Brazil South, Node 22).
 |---|---|---|
 | `/` | `app/page.tsx` | Inicio con la colección filtrable (Matrimonio, Plata 950, Oro 18K) |
 | `/producto/[slug]` | `app/producto/[slug]/page.tsx` | Ficha: zoom, uno o el par, tallas con stock y modelos similares |
-| `/carrito` | `app/carrito/page.tsx` | Carrito (pedido por WhatsApp) |
+| `/carrito` | `app/carrito/page.tsx` | Carrito con "Ir a pagar" (formulario de datos) y consulta por WhatsApp |
 | `/medidor` | `app/medidor/page.tsx` | Medidor de talla |
 
 ## Componentes (`components/`)
@@ -164,7 +178,9 @@ en GitHub y sube la app lista a Azure (plan Básico B1, Brazil South, Node 22).
   `MedidorTeaser`, `PasosPedido`, `Contacto`, `Footer`.
 - **Ficha:** `FichaAnillo`, `GaleriaZoom` (PhotoSwipe) y `ModelosSimilares` (Swiper).
 - **Medidor:** `Medidor`.
-- **Carrito:** `CarritoProvider`, `BotonCarrito`, `Carrito`.
+- **Carrito:** `CarritoProvider` (carrito de Medusa o, sin servidor de Medusa,
+  guardado en el navegador), `BotonCarrito`, `Carrito` y `FormularioPago`
+  (ventana con los datos del cliente y RUT validado).
 
 ## Datos y lógica (`lib/`)
 
@@ -175,6 +191,8 @@ en GitHub y sube la app lista a Azure (plan Básico B1, Brazil South, Node 22).
 - `productos.ts`: tipos, materiales y formato de precio.
 - `tallas.ts`: fórmula de talla y talla guardada en el navegador.
 - `contacto.ts`: WhatsApp, Instagram y TikTok.
+- `rut.ts`: formato chileno del RUT (12.345.678-5) y dígito verificador (módulo 11).
+- `comunas.ts`: comunas de la Región Metropolitana para sugerir en el formulario.
 
 ## Diseño
 

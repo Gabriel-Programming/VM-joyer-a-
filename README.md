@@ -9,6 +9,34 @@ oro). Vende solo dentro de Chile, en pesos chilenos (CLP) con IVA incluido.
 | Tienda (Vercel) | https://vm-joyeria.vercel.app |
 | Panel de administración (Medusa en Azure) | https://vm-joyeria-admin-cqfca5bpdrerh5c9.brazilsouth-01.azurewebsites.net/app |
 
+## Tecnologías
+
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js_22-5FA04E?logo=nodedotjs&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js_16-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React_19-61DAFB?logo=react&logoColor=black)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?logo=tailwindcss&logoColor=white)
+![Medusa](https://img.shields.io/badge/Medusa_2-7C3AED?logo=medusa&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)
+![Azure](https://img.shields.io/badge/Azure_App_Service-0078D4?logo=microsoftazure&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
+![Swiper](https://img.shields.io/badge/Swiper-6332F6?logo=swiper&logoColor=white)
+![PhotoSwipe](https://img.shields.io/badge/PhotoSwipe-222222)
+
+| Parte | Tecnología |
+|---|---|
+| Lenguaje | TypeScript (todo el código, tienda y backend) |
+| Entorno de ejecución | Node.js 22 LTS |
+| Tienda | Next.js 16 (App Router), React 19, Tailwind CSS 4 |
+| Galería y carrusel | PhotoSwipe (zoom) y Swiper (modelos similares) |
+| Backend y panel | Medusa 2.22 |
+| Base de datos | PostgreSQL en Supabase (São Paulo) |
+| Hosting de la tienda | Vercel |
+| Hosting de Medusa | Azure App Service (Brazil South) |
+| Publicación automática | GitHub Actions (Medusa) y Vercel (tienda) |
+
 ## Cómo está armado
 
 ```text

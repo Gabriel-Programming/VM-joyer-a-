@@ -7,7 +7,7 @@ import { formatearRut, rutValido } from "@/lib/rut";
 import { COMUNAS_RM } from "@/lib/comunas";
 import type { Carrito, LineaCarrito } from "./CarritoProvider";
 
-type Campo = "nombre" | "apellido" | "direccion" | "comuna" | "ciudad" | "rut";
+type Campo = "nombre" | "apellido" | "direccion" | "comuna" | "ciudad" | "rut" | "telefono";
 type Datos = Record<Campo, string>;
 type Errores = Partial<Record<Campo, string>>;
 
@@ -18,6 +18,7 @@ const VACIO: Datos = {
   comuna: "",
   ciudad: "",
   rut: "",
+  telefono: "",
 };
 
 const CAMPOS: {
@@ -48,9 +49,21 @@ const CAMPOS: {
     rotulo: "RUT",
     autoComplete: "off",
     placeholder: "12.345.678-5",
-    ancho: "completo",
+  },
+  {
+    campo: "telefono",
+    rotulo: "Teléfono",
+    autoComplete: "tel-national",
+    placeholder: "912345678",
   },
 ];
+
+/** Solo números y como máximo 9 (si pegan +56 9..., se quita el 56). */
+function soloTelefono(valor: string): string {
+  let digitos = valor.replace(/\D/g, "");
+  if (digitos.length > 9 && digitos.startsWith("56")) digitos = digitos.slice(2);
+  return digitos.slice(0, 9);
+}
 
 function validar(d: Datos): Errores {
   const errores: Errores = {};
@@ -61,6 +74,9 @@ function validar(d: Datos): Errores {
   }
   if (d.rut.trim() && !rutValido(d.rut)) {
     errores.rut = "El RUT no es válido. Revisa los números y el dígito verificador.";
+  }
+  if (d.telefono && !/^\d{9}$/.test(d.telefono)) {
+    errores.telefono = "El teléfono debe tener 9 dígitos, por ejemplo 912345678.";
   }
   return errores;
 }
@@ -83,6 +99,7 @@ function mensajePedido(carrito: Carrito, d: Datos): string {
     "Mis datos:",
     `Nombre: ${d.nombre.trim()} ${d.apellido.trim()}`,
     `RUT: ${formatearRut(d.rut)}`,
+    `Teléfono: +56 ${d.telefono}`,
     `Dirección: ${d.direccion.trim()}`,
     `Comuna: ${d.comuna.trim()}`,
     `Ciudad: ${d.ciudad.trim()}`,
@@ -118,7 +135,8 @@ export default function FormularioPago({
   const cambiar = (campo: Campo, valor: string) => {
     setDatos((d) => ({
       ...d,
-      [campo]: campo === "rut" ? formatearRut(valor) : valor,
+      [campo]:
+        campo === "rut" ? formatearRut(valor) : campo === "telefono" ? soloTelefono(valor) : valor,
     }));
     if (errores[campo]) setErrores((e) => ({ ...e, [campo]: undefined }));
   };
@@ -132,9 +150,7 @@ export default function FormularioPago({
       document.getElementById(`${prefijo}-${primero.campo}`)?.focus();
       return;
     }
-    const url = `${WHATSAPP_URL}?text=${encodeURIComponent(
-      mensajePedido(carrito, datos),
-    )}`;
+    const url = `${WHATSAPP_URL}?text=${encodeURIComponent(mensajePedido(carrito, datos))}`;
     setEnlace(url);
     window.open(url, "_blank", "noopener,noreferrer");
   };
@@ -172,9 +188,9 @@ export default function FormularioPago({
         {enlace ? (
           <div className="flex flex-col gap-5">
             <p className="text-[16px] text-texto">
-              Te abrimos WhatsApp con tu pedido y tus datos ya escritos. Solo
-              presiona <strong className="font-medium text-tinta">Enviar</strong>{" "}
-              y te confirmamos disponibilidad, medio de pago y entrega.
+              Te abrimos WhatsApp con tu pedido y tus datos ya escritos. Solo presiona{" "}
+              <strong className="font-medium text-tinta">Enviar</strong> y te confirmamos
+              disponibilidad, medio de pago y entrega.
             </p>
             <a
               href={enlace}
@@ -203,6 +219,29 @@ export default function FormularioPago({
               {CAMPOS.map(({ campo, rotulo, autoComplete, placeholder, ancho }) => {
                 const id = `${prefijo}-${campo}`;
                 const error = errores[campo];
+                const entrada = (
+                  <input
+                    id={id}
+                    name={campo}
+                    type={campo === "telefono" ? "tel" : "text"}
+                    value={datos[campo]}
+                    onChange={(e) => cambiar(campo, e.target.value)}
+                    autoComplete={autoComplete}
+                    placeholder={placeholder}
+                    list={campo === "comuna" ? `${prefijo}-comunas` : undefined}
+                    inputMode={
+                      campo === "telefono" ? "numeric" : campo === "rut" ? "text" : undefined
+                    }
+                    maxLength={campo === "rut" ? 12 : campo === "telefono" ? 20 : 120}
+                    pattern={campo === "telefono" ? "[0-9]{9}" : undefined}
+                    required
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? `${id}-error` : undefined}
+                    className={`min-h-12 w-full min-w-0 border bg-papel px-3.5 text-[16px] outline-none focus:border-tinta ${
+                      error ? "border-[#9a4a12]" : "border-linea"
+                    }`}
+                  />
+                );
                 return (
                   <div
                     key={campo}
@@ -213,24 +252,19 @@ export default function FormularioPago({
                     <label htmlFor={id} className="text-[15px] font-medium">
                       {rotulo}
                     </label>
-                    <input
-                      id={id}
-                      name={campo}
-                      type="text"
-                      value={datos[campo]}
-                      onChange={(e) => cambiar(campo, e.target.value)}
-                      autoComplete={autoComplete}
-                      placeholder={placeholder}
-                      list={campo === "comuna" ? `${prefijo}-comunas` : undefined}
-                      inputMode={campo === "rut" ? "text" : undefined}
-                      maxLength={campo === "rut" ? 12 : 120}
-                      required
-                      aria-invalid={error ? true : undefined}
-                      aria-describedby={error ? `${id}-error` : undefined}
-                      className={`min-h-12 border bg-papel px-3.5 text-[16px] outline-none focus:border-tinta ${
-                        error ? "border-[#9a4a12]" : "border-linea"
-                      }`}
-                    />
+                    {campo === "telefono" ? (
+                      <div className="flex">
+                        <span
+                          aria-hidden="true"
+                          className="flex min-h-12 items-center border border-r-0 border-linea bg-linea/40 px-3.5 text-[16px] text-texto"
+                        >
+                          +56
+                        </span>
+                        {entrada}
+                      </div>
+                    ) : (
+                      entrada
+                    )}
                     {error && (
                       <span id={`${id}-error`} className="text-[14px] text-[#9a4a12]">
                         {error}
@@ -259,8 +293,8 @@ export default function FormularioPago({
                   <option value="pendiente">Falta confirmar</option>
                 </select>
                 <span id={`${prefijo}-pago-nota`} className="text-[14px] text-texto">
-                  Te confirmamos el medio de pago por WhatsApp: transferencia,
-                  débito, crédito o efectivo.
+                  Te confirmamos el medio de pago por WhatsApp: transferencia, débito, crédito o
+                  efectivo.
                 </span>
               </div>
             </div>

@@ -30,10 +30,12 @@ export type FilaProducto = {
   title: string;
   metadata: Record<string, unknown> | null;
   precio: string | number | null;
+  precio_max: string | number | null;
 };
 
 export type FilaStock = {
   talla: string;
+  precio: string | number | null;
   manage_inventory: boolean;
   disponibles: string | number;
 };

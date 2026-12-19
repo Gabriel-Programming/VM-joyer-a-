@@ -14,7 +14,7 @@ export async function GET(
   }
   try {
     const filas = await bd()<FilaStock[]>`
-      select talla, manage_inventory, disponibles
+      select talla, manage_inventory, disponibles, precio
       from tienda.stock where handle = ${handle}
     `;
     return Response.json(
@@ -24,6 +24,8 @@ export async function GET(
           disponibles: f.manage_inventory
             ? Math.max(0, Number(f.disponibles))
             : 0,
+          // Cada talla puede tener su propio precio (null = sin precio).
+          precio: Number(f.precio) > 0 ? Number(f.precio) : null,
         })),
       },
       { headers: { "Cache-Control": "no-store" } },

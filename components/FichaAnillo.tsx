@@ -5,7 +5,7 @@ import Link from "next/link";
 import { LINEA, MATERIAL, formatoPrecio, type Producto } from "@/lib/productos";
 import { TALLA_MAX, TALLA_MIN, useTallaGuardada } from "@/lib/tallas";
 import { WHATSAPP_TEXTO, WHATSAPP_URL } from "@/lib/contacto";
-import { medusa, medusaConfigurado } from "@/lib/medusa";
+import { medusa, medusaConfigurado, obtenerRegionChile } from "@/lib/medusa";
 import { useCarrito } from "./CarritoProvider";
 import GaleriaZoom from "./GaleriaZoom";
 
@@ -14,8 +14,14 @@ const TALLAS = Array.from(
   (_, i) => TALLA_MIN + i,
 );
 
-/** Variante de Medusa de cada talla: su id y las unidades listas en el taller. */
-type Variantes = Record<number, { id: string; disponibles: number }>;
+/**
+ * Cada talla: su variante de Medusa, las unidades listas en el taller y su
+ * precio (cada talla puede tener el suyo; null = sin precio propio).
+ */
+type Variantes = Record<
+  number,
+  { id: string; disponibles: number; precio: number | null }
+>;
 type EstadoStock = "cargando" | "ok" | "sin-conexion";
 
 type RespuestaStock = {
@@ -23,12 +29,18 @@ type RespuestaStock = {
     variants: {
       id: string;
       inventory_quantity?: number;
+      calculated_price?: { calculated_amount?: number | null } | null;
       options: { value: string }[];
     }[];
   }[];
 };
 
 type Aviso = { tipo: "ok"; texto: string } | { tipo: "error" } | null;
+
+function precioPositivo(valor: unknown): number | null {
+  const n = Number(valor);
+  return valor != null && Number.isFinite(n) && n > 0 ? n : null;
+}
 
 export default function FichaAnillo({ producto }: { producto: Producto }) {
   const tallaGuardada = useTallaGuardada();
@@ -56,17 +68,29 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
         cache: "no-store",
       })
         .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-        .then((datos: { tallas: { talla: number; disponibles: number }[] }) => {
-          if (!vigente) return;
-          const mapa: Variantes = {};
-          for (const t of datos.tallas) {
-            if (Number.isInteger(t.talla)) {
-              mapa[t.talla] = { id: "", disponibles: t.disponibles };
+        .then(
+          (datos: {
+            tallas: {
+              talla: number;
+              disponibles: number;
+              precio?: number | null;
+            }[];
+          }) => {
+            if (!vigente) return;
+            const mapa: Variantes = {};
+            for (const t of datos.tallas) {
+              if (Number.isInteger(t.talla)) {
+                mapa[t.talla] = {
+                  id: "",
+                  disponibles: t.disponibles,
+                  precio: precioPositivo(t.precio),
+                };
+              }
             }
-          }
-          setVariantes(mapa);
-          setEstadoStock("ok");
-        })
+            setVariantes(mapa);
+            setEstadoStock("ok");
+          },
+        )
         .catch(() => {
           if (vigente) setEstadoStock("sin-conexion");
         });
@@ -74,13 +98,17 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
         vigente = false;
       };
     }
-    medusa<RespuestaStock>("/store/products", {
-      query: {
-        handle: producto.slug,
-        fields:
-          "variants.id,variants.options.value,+variants.inventory_quantity",
-      },
-    })
+    obtenerRegionChile()
+      .then((region_id) =>
+        medusa<RespuestaStock>("/store/products", {
+          query: {
+            handle: producto.slug,
+            region_id,
+            fields:
+              "variants.id,variants.options.value,+variants.inventory_quantity,*variants.calculated_price",
+          },
+        }),
+      )
       .then(({ products }) => {
         if (!vigente) return;
         const mapa: Variantes = {};
@@ -90,6 +118,7 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
             mapa[talla] = {
               id: v.id,
               disponibles: Math.max(0, v.inventory_quantity ?? 0),
+              precio: precioPositivo(v.calculated_price?.calculated_amount),
             };
           }
         }
@@ -109,8 +138,41 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
   const tallasListas = talla1 !== null && (!esPar || talla2 !== null);
   const disponiblesDe = (n: number) => variantes[n]?.disponibles ?? 0;
 
+  // Precio de cada talla, en vivo desde el panel. Mientras carga (o si una talla
+  // no tiene precio propio) se usa el precio del catálogo.
+  const precioDe = (n: number) => variantes[n]?.precio ?? producto.precio;
+  const preciosVivos = Object.values(variantes)
+    .map((v) => v.precio)
+    .filter((v): v is number => v !== null);
+  const precioMin = preciosVivos.length
+    ? Math.min(...preciosVivos)
+    : producto.precio;
+  const precioMax = preciosVivos.length
+    ? Math.max(...preciosVivos)
+    : (producto.precioHasta ?? producto.precio);
+  const sinPrecio = precioMin === null;
+  const variosPrecios = precioMin !== null && precioMax !== precioMin;
+  const precio1 = talla1 !== null ? precioDe(talla1) : null;
+  const precio2 = esPar && talla2 !== null ? precioDe(talla2) : null;
+
+  // Total que se muestra: el de las tallas elegidas; si falta elegir y las
+  // tallas no cuestan lo mismo, "desde" con la más barata.
   const precioTotal =
-    producto.precio === null ? null : producto.precio * (esPar ? 2 : 1);
+    precioMin === null
+      ? null
+      : (precio1 ?? precioMin) + (esPar ? (precio2 ?? precioMin) : 0);
+  const esDesde = variosPrecios && !tallasListas;
+  const notaPrecio = sinPrecio
+    ? "Por unidad · el par cuesta el doble"
+    : esPar
+      ? precio1 !== null && precio2 !== null && precio1 !== precio2
+        ? `Talla ${talla1}: ${formatoPrecio(precio1)} + talla ${talla2}: ${formatoPrecio(precio2)}`
+        : !variosPrecios || (precio1 !== null && precio2 !== null)
+          ? `El par · ${formatoPrecio(precio1 ?? precioMin)} cada uno`
+          : "El par · suma el precio de cada talla"
+      : variosPrecios && talla1 === null
+        ? "Según la talla · precio final por unidad"
+        : "Precio final por unidad";
 
   const detalleTallas = esPar
     ? `par en tallas ${talla1 ?? "?"} y ${talla2 ?? "?"}`
@@ -120,23 +182,22 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
     producto.metal === "bicolor" ? "argollas de matrimonio, " : ""
   }${MATERIAL[producto.metal].toLowerCase()})`;
   // Sin precio se cotiza por WhatsApp; con precio, WhatsApp queda para consultas.
-  const mensajeWhatsApp =
-    producto.precio === null
-      ? `Hola, quiero cotizar el ${descripcionModelo}, ${detalleTallas}.`
-      : `Hola, tengo una consulta sobre el ${descripcionModelo}${
-          talla1 !== null ? `, ${detalleTallas}` : ""
-        }.`;
+  const mensajeWhatsApp = sinPrecio
+    ? `Hola, quiero cotizar el ${descripcionModelo}, ${detalleTallas}.`
+    : `Hola, tengo una consulta sobre el ${descripcionModelo}${
+        talla1 !== null ? `, ${detalleTallas}` : ""
+      }.`;
 
   // Con servidor de Medusa cada talla necesita su variante (llega con el stock);
   // sin él, el carrito vive en el navegador y no depende de la conexión.
   const puedeAgregar =
-    producto.precio !== null &&
+    !sinPrecio &&
     tallasListas &&
     !agregando &&
     (!medusaConfigurado || estadoStock === "ok");
 
   const alAgregar = async () => {
-    if (!tallasListas || talla1 === null || producto.precio === null) return;
+    if (!tallasListas || talla1 === null || sinPrecio) return;
     setAgregando(true);
     setAviso(null);
     try {
@@ -145,13 +206,15 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
         throw new Error("sin variante");
       }
       for (const t of tallas) {
+        const precio = precioDe(t);
+        if (precio === null) throw new Error("sin precio");
         await agregar({
           variantId: variantes[t]?.id || undefined,
           slug: producto.slug,
           titulo: producto.nombre,
           talla: `Talla ${t}`,
           imagen: producto.imagen,
-          precio: producto.precio,
+          precio,
         });
       }
       setAviso({
@@ -223,16 +286,15 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
                 </span>
               ) : (
                 <span className="text-[28px] font-medium">
+                  {esDesde && (
+                    <span className="text-[20px] font-normal text-texto">
+                      Desde{" "}
+                    </span>
+                  )}
                   {formatoPrecio(precioTotal)}
                 </span>
               )}
-              <span className="text-[14.5px] text-texto">
-                {producto.precio === null
-                  ? "Por unidad · el par cuesta el doble"
-                  : esPar
-                    ? `El par · ${formatoPrecio(producto.precio)} cada uno`
-                    : "Precio final por unidad"}
-              </span>
+              <span className="text-[14.5px] text-texto">{notaPrecio}</span>
             </div>
           </div>
 
@@ -339,11 +401,11 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
               <span className="text-[15px] text-texto">
                 Consultando disponibilidad en el taller…
               </span>
-            ) : estadoStock === "sin-conexion" || producto.precio === null ? (
+            ) : estadoStock === "sin-conexion" || sinPrecio ? (
               <>
                 <strong className="font-medium">Fabricación a pedido</strong>
                 <span className="text-[15px] text-texto">
-                  {producto.precio === null
+                  {sinPrecio
                     ? "Te confirmamos el precio, la disponibilidad y el plazo por WhatsApp."
                     : "Te confirmamos disponibilidad y plazo por WhatsApp."}
                 </span>
@@ -362,7 +424,7 @@ export default function FichaAnillo({ producto }: { producto: Producto }) {
           </div>
 
           <div className="flex flex-col gap-3">
-            {producto.precio === null ? (
+            {sinPrecio ? (
               <a
                 href={`${WHATSAPP_URL}?text=${encodeURIComponent(mensajeWhatsApp)}`}
                 target="_blank"

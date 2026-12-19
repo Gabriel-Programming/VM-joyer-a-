@@ -1,6 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MATERIAL, formatoPrecio, type Producto } from "@/lib/productos";
+import {
+  MATERIAL,
+  formatoPrecio,
+  tienePreciosDistintos,
+  type Producto,
+} from "@/lib/productos";
 
 export default function TarjetaProducto({ producto }: { producto: Producto }) {
   const colorMetal =
@@ -39,6 +44,9 @@ export default function TarjetaProducto({ producto }: { producto: Producto }) {
             </span>
           ) : (
             <span className="text-base font-medium sm:text-lg">
+              {tienePreciosDistintos(producto) && (
+                <span className="font-normal text-texto">Desde </span>
+              )}
               {formatoPrecio(producto.precio)}
             </span>
           )}

@@ -151,7 +151,9 @@ en GitHub y sube la app lista a Azure (plan Básico B1, Brazil South, Node 22).
 - Todo se vende **por unidad**. En la ficha el cliente elige **"Solo uno"** o
   **"El par (2)"**; el par cuesta el doble y pide dos tallas.
 - Los precios vienen de los tres catálogos PDF del cliente y se editan en el panel
-  (Productos → modelo → Editar precios).
+  (Productos → modelo → Editar precios). **Cada talla puede tener su propio precio:**
+  la ficha muestra el de la talla elegida (el par suma las dos tallas) y, si las
+  tallas no cuestan lo mismo, la tarjeta y la ficha dicen "Desde" con el más bajo.
 - El panel **rechaza precios y stock negativos** al guardar (`middlewares.ts`), y
   la tienda muestra "Precio a confirmar" si un precio queda en 0 o negativo.
 

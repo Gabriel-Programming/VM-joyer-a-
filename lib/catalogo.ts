@@ -65,8 +65,8 @@ async function catalogoMedusa(): Promise<Producto[] | null> {
         nombre: p.title,
         metal: p.metadata!.metal!,
         // Sin precio en Medusa = precio a confirmar (se cotiza por WhatsApp).
-        precio: precioValido(
-          p.variants?.[0]?.calculated_price?.calculated_amount,
+        ...rangoPrecios(
+          (p.variants ?? []).map((v) => v.calculated_price?.calculated_amount),
         ),
         imagen: p.metadata!.imagen!,
         ancho: p.metadata!.ancho ?? 1000,
@@ -87,7 +87,7 @@ async function catalogoBD(): Promise<Producto[] | null> {
   let filas: FilaProducto[];
   try {
     filas = await bd()<FilaProducto[]>`
-      select handle, title, metadata, precio from tienda.productos
+      select handle, title, metadata, precio, precio_max from tienda.productos
     `;
   } catch (error) {
     console.warn(
@@ -109,6 +109,7 @@ async function catalogoBD(): Promise<Producto[] | null> {
         nombre: f.title,
         metal: f.m!.metal!,
         precio: precioValido(f.precio),
+        precioHasta: precioValido(f.precio_max),
         imagen: f.m!.imagen!,
         ancho: f.m!.ancho ?? 1000,
         alto: f.m!.alto ?? 1000,
@@ -120,9 +121,25 @@ async function catalogoBD(): Promise<Producto[] | null> {
 
 // Un precio en cero, negativo o ilegible nunca se muestra: queda como
 // "precio a confirmar" y el pedido se cotiza por WhatsApp.
+// El precio que se muestra es el de la talla más barata; precioHasta, el de la
+// más cara (cada talla puede tener su propio precio en el panel).
+function rangoPrecios(valores: unknown[]): {
+  precio: number | null;
+  precioHasta: number | null;
+} {
+  const validos = valores
+    .map(precioValido)
+    .filter((v): v is number => v !== null);
+  if (!validos.length) return { precio: null, precioHasta: null };
+  return { precio: Math.min(...validos), precioHasta: Math.max(...validos) };
+}
+
 function precioValido(valor: unknown): number | null {
   const numero = Number(valor);
-  return valor !== null && valor !== undefined && Number.isFinite(numero) && numero > 0
+  return valor !== null &&
+    valor !== undefined &&
+    Number.isFinite(numero) &&
+    numero > 0
     ? numero
     : null;
 }

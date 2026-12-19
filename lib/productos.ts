@@ -12,6 +12,11 @@ export type Producto = {
    * null = precio a confirmar (se cotiza por WhatsApp).
    */
   precio: number | null;
+  /**
+   * Precio de la talla más cara, cuando las tallas no cuestan lo mismo
+   * (ej. una talla con precio especial). null o igual a `precio` = precio único.
+   */
+  precioHasta?: number | null;
   imagen: string;
   ancho: number;
   alto: number;
@@ -48,6 +53,13 @@ export const productos: Producto[] = datos.map((d) => ({
   alt: d.alt,
   destacado: d.destacado,
 }));
+
+/** true cuando las tallas del modelo no cuestan todas lo mismo. */
+export function tienePreciosDistintos(p: Producto): boolean {
+  return (
+    p.precio !== null && p.precioHasta != null && p.precioHasta !== p.precio
+  );
+}
 
 /** 150000 -> "$150.000" (formato chileno, igual en servidor y navegador). */
 export function formatoPrecio(valor: number): string {
